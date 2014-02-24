@@ -1,15 +1,11 @@
 # Welcome to Mako !
 
-# Please log in as 'guest' / 'guest' to post bug reports !
-
 ## Git Repository Info
 
 Mako's Git Repo is available at the following locations!
 
-* `git clone http://git.makotemplates.org/mako.git`
 * [Bitbucket](https://bitbucket.org/zzzeek/mako)
 * [Github](https://github.com/zzzeek/mako)
-
 
 
 ## Mako Syntax Highlighters
