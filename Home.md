@@ -14,8 +14,8 @@ Mako's Git Repo is available at the following locations!
  * [Vim](https://github.com/sophacles/vim-bundle-mako)
  * [Komodo](http://community.activestate.com/komodo-extension/mako-template-highlighting)
  * [UliPad](http://code.google.com/p/ulipad/) has a Mako plugin
- * [attachment:Mako.tmbundle.zip](Mako.tmbundle.zip) TextMate Bundle
- * [attachment:Mako.zip](Mako.zip) Sublime Text 2 Package (based on the TextMate Bundle above with minor changes/additions)
+ * [Mako.tmbundle.zip](Mako.tmbundle.zip) TextMate Bundle
+ * [Mako.zip](Mako.zip) Sublime Text 2 Package (based on the TextMate Bundle above with minor changes/additions)
  * [GEdit](mako.lang) Syntax Highlighting
  * [Netbeans 6.7](makotemplates-netbeans6.7.nbm) syntax highlighting for .mako files (not very tested)
  * [Netbeans 6.5.1](makotemplates-netbeans6.5.1.nbm) syntax highlighting for .mako files (not very tested)
