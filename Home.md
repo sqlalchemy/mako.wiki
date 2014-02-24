@@ -1,42 +1,26 @@
-# Welcome
+# Welcome to Mako !
 
-Welcome to your wiki! This is the default page we've installed for your convenience. Go ahead and edit it.
+# Please log in as 'guest' / 'guest' to post bug reports !
 
-## Wiki features
+## Git Repository Info
 
-This wiki uses the [Markdown](http://daringfireball.net/projects/markdown/) syntax.
+Mako's Git Repo is available at the following locations!
 
-The wiki itself is actually a git repository, which means you can clone it, edit it locally/offline, add images or any other file type, and push it back to us. It will be live immediately.
-
-Go ahead and try:
-
-```
-$ git clone https://zzzeek@bitbucket.org/zzzeek/mako.git/wiki
-```
-
-Wiki pages are normal files, with the .md extension. You can edit them locally, as well as creating new ones.
-
-## Syntax highlighting
+* `git clone http://git.makotemplates.org/mako.git`
+* [Bitbucket](https://bitbucket.org/zzzeek/mako)
+* [Github](https://github.com/zzzeek/mako)
 
 
-You can also highlight snippets of text (we use the excellent [Pygments][] library).
 
-[Pygments]: http://www.pygments.org/
+## Mako Syntax Highlighters
 
-
-Here's an example of some Python code:
-
-```
-#!python
-
-def wiki_rocks(text):
-    formatter = lambda t: "funky"+t
-    return formatter(text)
-```
-
-
-You can check out the source of this page to see how that's done, and make sure to bookmark [the vast library of Pygment lexers][lexers], we accept the 'short name' or the 'mimetype' of anything in there.
-[lexers]: http://pygments.org/docs/lexers/
-
-
-Have fun!
+ * [emacs mmm-mode](http://bitbucket.org/pjenvey/mmm-mako/downloads/)
+ * [Vim](https://github.com/sophacles/vim-bundle-mako)
+ * [Komodo](http://community.activestate.com/komodo-extension/mako-template-highlighting)
+ * [UliPad](http://code.google.com/p/ulipad/) has a Mako plugin
+ * [attachment:Mako.tmbundle.zip](attachment:Mako.tmbundle.zip) TextMate Bundle
+ * [attachment:Mako.zip](attachment:Mako.zip) Sublime Text 2 Package (based on the TextMate Bundle above with minor changes/additions)
+ * [GEdit](attachment:mako.lang) Syntax Highlighting
+ * [Netbeans 6.7](attachment:makotemplates-netbeans6.7.nbm) syntax highlighting for .mako files (not very tested)
+ * [Netbeans 6.5.1](attachment:makotemplates-netbeans6.5.1.nbm) syntax highlighting for .mako files (not very tested)
+ * [SciTE](http://www.scintilla.org/SciTEDoc.html) includes support for mako if you set 'lexer.html.mako=1' in 'SciTEGlobal.properties'

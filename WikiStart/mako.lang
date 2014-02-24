@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+ Authors: Amit Mendapara <mendapara.amit@gmail.com>
+ Copyright (C) 2009 Amit Mendapara
+
+ This library is free software; you can redistribute it and/or
+ modify it under the terms of the GNU Library General Public
+ License as published by the Free Software Foundation; either
+ version 2 of the License, or (at your option) any later version.
+
+ This library is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ Library General Public License for more details.
+
+ You should have received a copy of the GNU Library General Public
+ License along with this library; if not, write to the
+ Free Software Foundation, Inc., 59 Temple Place - Suite 330,
+ Boston, MA 02111-1307, USA.
+
+-->
+<language id="mako" _name="Mako Template" version="2.0" _section="Markup">
+
+    <metadata>
+        <property name="mimetypes">application/mako;text/mako</property>
+        <property name="globs">*.mako</property>
+    </metadata>
+
+    <styles>
+        <style id="mako-preproc" _name="Mako Preproc" map-to="def:constant"/>
+        <style id="mako-comment" _name="Mako Comment" map-to="def:comment"/>
+    </styles>
+
+    <definitions>
+
+        <context id="mako-all">
+
+            <include>
+
+                <context id="python">
+                    <start>&lt;%(!)?(\s|$)</start>
+                    <end>%&gt;</end>
+                    <include>
+                        <context sub-pattern="0" where="start" style-ref="mako-preproc"/>
+                        <context sub-pattern="0" where="end" style-ref="mako-preproc"/>
+                        <context ref="python:python"/>
+                    </include>
+                </context>
+
+                <context id="expression">
+                    <start>\${</start>
+                    <end>}</end>
+                    <include>
+                        <context sub-pattern="0" where="start" style-ref="mako-preproc"/>
+                        <context sub-pattern="0" where="end" style-ref="mako-preproc"/>
+                        <context ref="python:python"/>
+                    </include>
+                </context>
+
+                <context id="escape" style-ref="mako-preproc">
+                    <match>\$\$</match>
+                </context>
+
+                <context id="newline" style-ref="mako-preproc">
+                    <match>\\$</match>
+                </context>
+
+                <context id="comment-single" style-ref="mako-comment">
+                    <match>\s*##.*$</match>
+                </context>
+
+                <context id="comment-tag" style-ref="mako-comment">
+                    <start>&lt;%doc&gt;</start>
+                    <end>&lt;/%doc&gt;</end>
+                    <include>
+                        <context sub-pattern="0" where="start" style-ref="mako-preproc"/>
+                        <context sub-pattern="0" where="end" style-ref="mako-preproc"/>
+                    </include>
+                </context>
+
+                <context id="control-end">
+                    <match>^\s*(%)\s*(end\w+)\s*$</match>
+                    <include>
+                        <context sub-pattern="1" style-ref="mako-preproc"/>
+                        <context sub-pattern="2" style-ref="def:keyword"/>
+                    </include>
+                </context>
+
+                <context id="control-start">
+                    <start>^\s*(%)\s*([^(end)]\w+)</start>
+                    <end>:\s*$</end>
+                    <include>
+                        <context sub-pattern="1" where="start" style-ref="mako-preproc"/>
+                        <context sub-pattern="2" where="start" style-ref="def:keyword"/>
+                        <context ref="python:python"/>
+                    </include>
+                </context>
+
+                <context id="tag-start">
+                    <start>(&lt;%)\s*([\w.:]+)</start>
+                    <end>(/%)?(&gt;)</end>
+                    <include>
+                        <context sub-pattern="1" where="start" style-ref="mako-preproc"/>                        
+                        <context sub-pattern="2" where="start" style-ref="def:keyword"/>
+                        <context sub-pattern="0" where="end" style-ref="mako-preproc"/>
+                        <context ref="html:generic-tag"/>
+                    </include>
+                </context>
+
+                <context id="tag-end">
+                    <match>(&lt;/%)\s*([\w.:]+)\s*(/?&gt;)</match>
+                    <include>
+                        <context sub-pattern="1" style-ref="mako-preproc"/>
+                        <context sub-pattern="2" style-ref="def:keyword"/>
+                        <context sub-pattern="3" style-ref="mako-preproc"/>
+                    </include>
+                </context>
+
+            </include>
+
+        </context>
+
+        <replace id="html:embedded-lang-hook" ref="mako-all"/>
+
+        <context id="mako">
+            <include>
+                <context ref="html:html"/>
+                <context ref="mako-all"/>
+            </include>
+        </context>
+
+    </definitions>
+
+</language>
+
+
