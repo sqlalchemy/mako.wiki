@@ -20,3 +20,4 @@ Mako's Git Repo is available at the following locations!
  * [Netbeans 6.7](makotemplates-netbeans6.7.nbm) syntax highlighting for .mako files (not very tested)
  * [Netbeans 6.5.1](makotemplates-netbeans6.5.1.nbm) syntax highlighting for .mako files (not very tested)
  * [SciTE](http://www.scintilla.org/SciTEDoc.html) includes support for mako if you set 'lexer.html.mako=1' in 'SciTEGlobal.properties'
+ * [TextWrangler & BBEdit](https://github.com/jvanasco/textwrangler_mako)
