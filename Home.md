@@ -11,6 +11,7 @@ Mako's Git Repo is available at the following locations!
 ## Mako Syntax Highlighters
 
  * [emacs mmm-mode](http://bitbucket.org/pjenvey/mmm-mako/downloads/)
+ * [emacs web-mode](http://web-mode.org/)
  * [Vim](https://github.com/sophacles/vim-bundle-mako)
  * [Komodo](http://community.activestate.com/komodo-extension/mako-template-highlighting)
  * [UliPad](http://code.google.com/p/ulipad/) has a Mako plugin
