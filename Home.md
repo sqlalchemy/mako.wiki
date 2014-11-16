@@ -22,3 +22,11 @@ Mako's Git Repo is available at the following locations!
  * [Netbeans 6.5.1](makotemplates-netbeans6.5.1.nbm) syntax highlighting for .mako files (not very tested)
  * [SciTE](http://www.scintilla.org/SciTEDoc.html) includes support for mako if you set 'lexer.html.mako=1' in 'SciTEGlobal.properties'
  * [TextWrangler & BBEdit](https://github.com/jvanasco/textwrangler_mako)
+
+## Mako Connectors for Django
+
+Want to use Mako as Django's templating language?  There are several connectors on PyPI:
+
+ * [django-mako-plus](https://pypi.python.org/pypi/django_mako_plus/) adds Mako templating, view routing via a simple url convention, and a number of other "pluses".
+ * [djmako](https://pypi.python.org/pypi/djmako/) adds Mako as a standard template engine in settings.py.
+ * [djangox-mako](https://pypi.python.org/pypi/djangox-mako/) also adds Mako as a standard template engine in settings.py.
