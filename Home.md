@@ -27,6 +27,6 @@ Mako's Git Repo is available at the following locations!
 
 Want to use Mako as Django's templating language?  There are several connectors on PyPI:
 
- * [django-mako-plus](https://pypi.python.org/pypi/django_mako_plus/) adds Mako templating, view routing via a simple url convention, and a number of other "pluses".
- * [djmako](https://pypi.python.org/pypi/djmako/) adds Mako as a standard template engine in settings.py.
- * [djangox-mako](https://pypi.python.org/pypi/djangox-mako/) also adds Mako as a standard template engine in settings.py.
+ * [django-mako-plus](https://pypi.python.org/pypi/django_mako_plus/) adds Mako templating, view routing via a simple url convention, and a number of other "pluses".  The DMP features have been compared with some conventions available in Rails.
+ * [djmako](https://pypi.python.org/pypi/djmako/) is a lightweight connector that adds Mako as a standard template engine in settings.py.
+ * [djangox-mako](https://pypi.python.org/pypi/djangox-mako/) is also a lightweight connector to run Mako templates.
