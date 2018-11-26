@@ -1,0 +1,261 @@
+diff -r 3b8412b9b62a CHANGES
+--- a/CHANGES	Tue Jun 22 12:06:12 2010 -0400
++++ b/CHANGES	Tue Jun 22 15:53:36 2010 -0400
+@@ -1,4 +1,12 @@
+ 0.3.4
++- Now using MarkupSafe for HTML escaping,
++  i.e. in place of cgi.escape().  Faster
++  C-based implementation and also escapes
++  single quotes for additional security.
++  When using "disable_unicode" mode, 
++  the old cgi.escape() is still used
++  for 'h'.
++  
+ - Fixed call to "unicode.strip" in 
+   exceptions.text_error_template which
+   is not Py3k compatible.  [ticket:137]
+diff -r 3b8412b9b62a doc/build/content/filtering.txt
+--- a/doc/build/content/filtering.txt	Tue Jun 22 12:06:12 2010 -0400
++++ b/doc/build/content/filtering.txt	Tue Jun 22 15:53:36 2010 -0400
+@@ -12,7 +12,7 @@
+ The built-in escape flags are:
+ 
+ * `u` : URL escaping, provided by `urllib.quote_plus(string.encode('utf-8'))`
+-* `h` : HTML escaping, provided by `cgi.escape(string, True)`
++* `h` : HTML escaping, provided by `markupsafe.escape(string)`  (new as of 0.3.4 - prior versions use `cgi.escape(string, True)`)
+ * `x` : XML escaping
+ * `trim` : whitespace trimming, provided by `string.strip()`
+ * `entity` : produces HTML entity references for applicable strings, derived from `htmlentitydefs`
+diff -r 3b8412b9b62a doc/build/content/unicode.txt
+--- a/doc/build/content/unicode.txt	Tue Jun 22 12:06:12 2010 -0400
++++ b/doc/build/content/unicode.txt	Tue Jun 22 15:53:36 2010 -0400
+@@ -141,6 +141,8 @@
+ 
+ When `disable_unicode=True` is turned on, the `default_filters` argument which normally defaults to `["unicode"]` now defaults to `["str"]` instead.  Setting default_filters to the empty list `[]` can remove the overhead of the `str` call.  Also, in this mode you **cannot** safely call `render_unicode()` - you'll get unicode/decode errors.
+ 
++The `h` filter (html escape) uses the less performant and less secure `cgi.escape(value, True)` function in non-unicode mode.  This because MarkupSafe only supports Python unicode objects for non-ascii strings.
++
+ **Rules for using disable_unicode=True**
+ 
+  * don't use this mode unless you really, really want to and you absolutely understand what you're doing
+diff -r 3b8412b9b62a mako/codegen.py
+--- a/mako/codegen.py	Tue Jun 22 12:06:12 2010 -0400
++++ b/mako/codegen.py	Tue Jun 22 15:53:36 2010 -0400
+@@ -20,7 +20,8 @@
+                 buffer_filters=None, 
+                 imports=None, 
+                 source_encoding=None, 
+-                generate_magic_comment=True):
++                generate_magic_comment=True,
++                disable_unicode=False):
+                 
+     """Generate module source code given a parsetree node, 
+       uri, and optional source filename"""
+@@ -43,7 +44,8 @@
+                                             buffer_filters,
+                                             imports, 
+                                             source_encoding,
+-                                            generate_magic_comment), 
++                                            generate_magic_comment,
++                                            disable_unicode), 
+                                 node)
+     return buf.getvalue()
+ 
+@@ -55,7 +57,8 @@
+                     buffer_filters, 
+                     imports, 
+                     source_encoding, 
+-                    generate_magic_comment):
++                    generate_magic_comment,
++                    disable_unicode):
+         self.uri = uri
+         self.filename = filename
+         self.default_filters = default_filters
+@@ -63,6 +66,7 @@
+         self.imports = imports
+         self.source_encoding = source_encoding
+         self.generate_magic_comment = generate_magic_comment
++        self.disable_unicode = disable_unicode
+         
+ class _GenerateRenderMethod(object):
+     """A template visitor object which generates the 
+@@ -586,6 +590,8 @@
+         def locate_encode(name):
+             if re.match(r'decode\..+', name):
+                 return "filters." + name
++            elif self.compiler.disable_unicode:
++                return filters.NON_UNICODE_ESCAPES.get(name, name)
+             else:
+                 return filters.DEFAULT_ESCAPES.get(name, name)
+         
+diff -r 3b8412b9b62a mako/filters.py
+--- a/mako/filters.py	Tue Jun 22 12:06:12 2010 -0400
++++ b/mako/filters.py	Tue Jun 22 15:53:36 2010 -0400
+@@ -5,9 +5,11 @@
+ # the MIT License: http://www.opensource.org/licenses/mit-license.php
+ 
+ 
+-import re, cgi, urllib, htmlentitydefs, codecs
++import re, urllib, htmlentitydefs, codecs
+ from StringIO import StringIO
+ from mako import util
++import markupsafe
++import cgi
+ 
+ xml_escapes = {
+     '&' : '&amp;',
+@@ -20,8 +22,13 @@
+ #      &apos; is not valid HTML, but is valid XML
+ 
+ def html_escape(string):
++    return markupsafe.escape(string)
++
++def unsafe_html_escape(string):
++    """legacy HTML escape for non-unicode mode"""
++    
+     return cgi.escape(string, True)
+-
++    
+ def xml_escape(string):
+     return re.sub(r'([&<"\'>])', lambda m: xml_escapes[m.group()], string)
+ 
+@@ -173,3 +180,6 @@
+         'unicode':'str'
+     })
+ 
++NON_UNICODE_ESCAPES = DEFAULT_ESCAPES.copy()
++NON_UNICODE_ESCAPES['h'] = 'filters.unsafe_html_escape'
++
+diff -r 3b8412b9b62a mako/template.py
+--- a/mako/template.py	Tue Jun 22 12:06:12 2010 -0400
++++ b/mako/template.py	Tue Jun 22 15:53:36 2010 -0400
+@@ -363,7 +363,8 @@
+                             buffer_filters=template.buffer_filters, 
+                             imports=template.imports, 
+                             source_encoding=lexer.encoding,
+-                            generate_magic_comment=template.disable_unicode)
++                            generate_magic_comment=template.disable_unicode,
++                            disable_unicode=template.disable_unicode)
+ 
+     cid = identifier
+     if not util.py3k and isinstance(cid, unicode):
+@@ -389,7 +390,8 @@
+                                 buffer_filters=template.buffer_filters,
+                                 imports=template.imports,
+                                 source_encoding=lexer.encoding,
+-                                generate_magic_comment=True)
++                                generate_magic_comment=True,
++                                disable_unicode=template.disable_unicode)
+                                 
+     # make tempfiles in the same location as the ultimate 
+     # location.   this ensures they're on the same filesystem,
+diff -r 3b8412b9b62a setup.py
+--- a/setup.py	Tue Jun 22 12:06:12 2010 -0400
++++ b/setup.py	Tue Jun 22 15:53:36 2010 -0400
+@@ -48,6 +48,7 @@
+       zip_safe=False,
+       install_requires=[
+           'Beaker>=1.1',
++          'MarkupSafe>=0.9.1',
+       ],
+       entry_points="""
+       [python.templating.engines]
+diff -r 3b8412b9b62a test/test_exceptions.py
+--- a/test/test_exceptions.py	Tue Jun 22 12:06:12 2010 -0400
++++ b/test/test_exceptions.py	Tue Jun 22 15:53:36 2010 -0400
+@@ -81,10 +81,10 @@
+                     html_error.decode('utf-8')
+                     
+             if util.py3k:
+-                assert u"3 ${'привет'}".encode(sys.getdefaultencoding(),
++                assert u"3 ${&#39;привет&#39;}".encode(sys.getdefaultencoding(),
+                                             'htmlentityreplace') in html_error
+             else:
+-                assert u"3 ${u'привет'}".encode(sys.getdefaultencoding(),
++                assert u"3 ${u&#39;привет&#39;}".encode(sys.getdefaultencoding(),
+                                             'htmlentityreplace') in html_error
+         else:
+             assert False, ("This function should trigger a CompileException, "
+@@ -108,10 +108,10 @@
+             html_error = exceptions.html_error_template().render()
+             if util.py3k:
+                 assert 'RuntimeError: test' in html_error.decode('utf-8')
+-                assert u"foo = '日本'" in html_error.decode('utf-8')
++                assert u"foo = &#39;日本&#39;" in html_error.decode('utf-8')
+             else:
+                 assert 'RuntimeError: test' in html_error
+-                assert "foo = u'&#x65E5;&#x672C;'" in html_error
++                assert "foo = u&#39;&#x65E5;&#x672C;&#39;" in html_error
+ 
+     def test_py_unicode_error_html_error_template(self):
+         try:
+@@ -146,11 +146,11 @@
+             l.put_string("foo.html", """# -*- coding: utf-8 -*-\n${u'привет' + foobar}""")
+ 
+         if util.py3k:
+-            assert u'<div class="sourceline">${\'привет\' + foobar}</div>'\
++            assert u'<div class="sourceline">${&#39;привет&#39; + foobar}</div>'\
+                 in result_lines(l.get_template("foo.html").render().decode('utf-8'))
+         else:
+-            assert '<div class="highlight">2 ${u\'&#x43F;&#x440;'\
+-                    '&#x438;&#x432;&#x435;&#x442;\' + foobar}</div>' \
++            assert '<div class="highlight">2 ${u&#39;&#x43F;&#x440;'\
++                    '&#x438;&#x432;&#x435;&#x442;&#39; + foobar}</div>' \
+                 in result_lines(l.get_template("foo.html").render().decode('utf-8'))
+         
+     
+@@ -169,7 +169,7 @@
+         
+         # obfuscate the text so that this text
+         # isn't in the 'wrong' exception
+-        assert "".join(reversed(")'rab'(oof")) in html_error
++        assert "".join(reversed(");93#&rab;93#&(oof")) in html_error
+ 
+     def test_tback_no_trace(self):
+         try:
+diff -r 3b8412b9b62a test/test_filters.py
+--- a/test/test_filters.py	Tue Jun 22 12:06:12 2010 -0400
++++ b/test/test_filters.py	Tue Jun 22 15:53:36 2010 -0400
+@@ -2,9 +2,11 @@
+ 
+ from mako.template import Template
+ import unittest
++from mako import util
++from test import TemplateTest, eq_, skip_if
+ from util import result_lines, flatten_result
+ 
+-class FilterTest(unittest.TestCase):
++class FilterTest(TemplateTest):
+     def test_basic(self):
+         t = Template("""
+         ${x | myfilter}
+@@ -26,7 +28,29 @@
+             ${x | trim}
+         """)
+         assert flatten_result(t.render(x=5)) == "5"
++    
++    def test_quoting(self):
++        t = Template("""
++            foo ${bar | h}
++        """)
++        
++        eq_(
++            flatten_result(t.render(bar="<'some bar'>")),
++            "foo &lt;&#39;some bar&#39;&gt;"
++        )
++    
++    @skip_if(lambda: util.py3k)
++    def test_quoting_non_unicode(self):
++        t = Template("""
++            foo ${bar | h}
++        """, disable_unicode=True)
+ 
++        eq_(
++            flatten_result(t.render(bar="<'привет'>")),
++            "foo &lt;'привет'&gt;"
++        )
++        
++        
+     def test_def(self):
+         t = Template("""
+             <%def name="foo()" filter="myfilter">
