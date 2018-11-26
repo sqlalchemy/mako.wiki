@@ -1,0 +1,13 @@
+Index: template.py
+===================================================================
+--- template.py	£¨ÐÞ¶©°æ 251£©
++++ template.py	£¨¹¤×÷¿½±´£©
+@@ -59,7 +59,7 @@
+                 u = self.uri
+                 if u[0] == '/':
+                     u = u[1:]
+-                path = os.path.normpath(os.path.join(module_directory.replace('/', os.path.sep), u + ".py"))
++                path = os.path.abspath(os.path.join(module_directory.replace('/', os.path.sep), u + ".py"))
+             else:
+                 path = None    
+             if path is not None:
