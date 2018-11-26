@@ -1,0 +1,53 @@
+diff --git a/mako/codegen.py b/mako/codegen.py
+index 2e15124..c785742 100644
+--- a/mako/codegen.py
++++ b/mako/codegen.py
+@@ -232,6 +232,8 @@ class _GenerateRenderMethod(object):
+         self.printer.writelines(
+             "def %s(%s):" % (name, ','.join(args)),
+                 "context.caller_stack._push_frame()",
++                # get local reference to current caller, if any
++                "__M_caller = context.caller_stack._get_caller()",
+                 "try:"
+         )
+         if buffered or filtered or cached:
+@@ -517,6 +519,8 @@ class _GenerateRenderMethod(object):
+         cached = eval(node.attributes.get('cached', 'False'))
+         self.printer.writelines(
+             "context.caller_stack._push_frame()",
++            # get local reference to current caller, if any
++            "__M_caller = context.caller_stack._get_caller()",
+             "try:"
+             )
+         if buffered or filtered or cached:
+@@ -848,8 +852,6 @@ class _GenerateRenderMethod(object):
+         )
+ 
+         self.printer.writelines(
+-            # get local reference to current caller, if any
+-            "__M_caller = context.caller_stack._get_caller()",
+             # push on caller for nested call
+             "context.caller_stack.nextcaller = "
+                 "runtime.Namespace('caller', context, callables=ccall(__M_caller))",
+diff --git a/test/test_call.py b/test/test_call.py
+index 5f13e95..0bb6079 100644
+--- a/test/test_call.py
++++ b/test/test_call.py
+@@ -385,6 +385,17 @@ class CallTest(TemplateTest):
+ """)
+         assert result_lines(t.render()) == ['this is a', 'this is b', 'this is c:', "this is the body in b's call"]
+ 
++    def test_composed_def(self):
++        t = Template("""
++            <%def name="f()"><f>${caller.body()}</f></%def>
++            <%def name="g()"><g>${caller.body()}</g></%def>
++            <%def name="fg()">
++                <%self:f><%self:g>${caller.body()}</%self:g></%self:f>
++            </%def>
++            <%self:fg>fgbody</%self:fg>
++            """)
++        assert result_lines(t.render()) == ['<f><g>fgbody</g></f>']
++
+     def test_regular_defs(self):
+         t = Template("""
+         <%!
