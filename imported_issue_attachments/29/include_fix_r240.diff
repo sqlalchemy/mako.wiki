@@ -1,0 +1,36 @@
+Index: test/template.py
+===================================================================
+--- test/template.py	(revision 240)
++++ test/template.py	(working copy)
+@@ -202,6 +202,17 @@
+         """)
+         assert flatten_result(lookup.get_template("a").render(a=7,b=8)) == "this is a this is b. 7, 8, 5"
+ 
++    def test_include_withargs(self):
++        lookup = TemplateLookup()
++        lookup.put_string("a", """
++            this is a
++            <%include file="${i}" args="c=5, **context.kwargs"/>
++        """)
++        lookup.put_string("b", """
++            <%page args="a,b,c"/>
++            this is b.  ${a}, ${b}, ${c}
++        """)
++        assert flatten_result(lookup.get_template("a").render(a=7,b=8,i='b')) == "this is a this is b. 7, 8, 5"
+ 
+ class ControlTest(unittest.TestCase):
+     def test_control(self):
+Index: lib/mako/parsetree.py
+===================================================================
+--- lib/mako/parsetree.py	(revision 240)
++++ lib/mako/parsetree.py	(working copy)
+@@ -224,7 +224,8 @@
+     def declared_identifiers(self):
+         return []
+     def undeclared_identifiers(self):
+-        return self.page_args.undeclared_identifiers
++        identifiers = self.page_args.undeclared_identifiers
++        return identifiers.union(super(IncludeTag, self).undeclared_identifiers())
+     
+ class NamespaceTag(Tag):
+     __keyword__ = 'namespace'
