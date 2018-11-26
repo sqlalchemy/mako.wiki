@@ -1,0 +1,20 @@
+204,209c204,215
+<     lexer = Lexer(text, filename, input_encoding=template.input_encoding, preprocessor=template.preprocessor)
+<     node = lexer.parse()
+<     source = codegen.compile(node, template.uri, filename, default_filters=template.default_filters, buffer_filters=template.buffer_filters, imports=template.imports, source_encoding=lexer.encoding)
+<     os.write(dest, source)
+<     os.close(dest)
+<     shutil.move(name, outputpath)
+---
+>     try:
+>         lexer = Lexer(text, filename, input_encoding=template.input_encoding, preprocessor=template.preprocessor)
+>         node = lexer.parse()
+>         source = codegen.compile(node, template.uri, filename, default_filters=template.default_filters, buffer_filters=template.buffer_filters, imports=template.imports, source_encoding=lexer.encoding)
+>         os.write(dest, source)
+>     except Exception, e:
+>         os.close(dest)
+>         os.remove(name)
+>         raise e
+>     else:
+>         os.close(dest)
+>         shutil.move(name, outputpath)
