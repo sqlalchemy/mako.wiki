@@ -1,0 +1,476 @@
+.......E..............FFFFFF..FFFFFF..FFFFFFFF.........FE..EEEFFFFFFF.....EE.....................F.................................................................F...........E...EE.E
+======================================================================
+ERROR: test that combination assignment/expressions of the same identifier log the ident as 'undeclared'
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/ast.py", line 59, in test_locate_identifiers_3
+    parsed = ast.PythonCode(code, **exception_kwargs)
+  File "/home/tinuviel/svn/mako/lib/mako/ast.py", line 45, in __init__
+    expr = parse(code.lstrip(), "exec", **exception_kwargs)
+  File "/home/tinuviel/svn/mako/lib/mako/ast.py", line 23, in parse
+    return compiler_parse(code, mode)
+  File "/home/tinuviel/fepy/r6/Lib/fepy/ast.py", line 26, in parse
+    tree = Transformer().parsefile(node)
+  File "/home/tinuviel/fepy/r6/Lib/fepy/ast.py", line 74, in parsefile
+    body = self.transform(node)
+  File "/home/tinuviel/fepy/r6/Lib/fepy/ast.py", line 90, in transform
+    tree = handler(node)
+  File "/home/tinuviel/fepy/r6/Lib/fepy/ast.py", line 142, in _do_SuiteStatement
+    nodes = map(self.transform, node.Statements)
+  File "/home/tinuviel/fepy/r6/Lib/fepy/ast.py", line 90, in transform
+    tree = handler(node)
+  File "/home/tinuviel/fepy/r6/Lib/fepy/ast.py", line 205, in _do_ExpressionStatement
+    expr = self.transform(node.Expression)
+  File "/home/tinuviel/fepy/r6/Lib/fepy/ast.py", line 86, in transform
+    raise NotImplementedError('AST transform: ' + typename)
+NotImplementedError: AST transform: GeneratorExpression
+
+======================================================================
+ERROR: test that raw strings go straight thru with default_filters turned off
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/template.py", line 144, in test_raw_strings
+    q = g.decode('utf-8')
+UnicodeEncodeError: 'ascii' codec can't decode byte 0 in position 0: ordinal not in range
+
+======================================================================
+ERROR: test_unicode_arg (template.EncodingTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/template.py", line 36, in test_unicode_arg
+    assert template.render_unicode(val=val) == u"""Alors vous imaginez ma surprise, au lever du jour, quand une dr??le de petit voix m???a r??veill??. Elle disait: ?? S???il vous pla??t??? dessine-moi un mouton! ??"""
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 114, in render_unicode
+    return runtime._render(self, self.callable_, args, data, as_unicode=True)
+  File "/home/tinuviel/svn/mako/lib/mako/runtime.py", line 287, in _render
+    _render_context(template, callable_, context, *args, **_kwargs_for_callable(callable_, data))
+  File "/home/tinuviel/svn/mako/lib/mako/runtime.py", line 304, in _render_context
+    _exec_template(inherit, lclcontext, args=args, kwargs=kwargs)
+  File "/home/tinuviel/svn/mako/lib/mako/runtime.py", line 337, in _exec_template
+    callable_(context, *args, **kwargs)
+  File "memory:0x36L", line 18, in render_body
+UnicodeEncodeError: 'ascii' codec can't decode byte 0 in position 82: ordinal not in range
+
+======================================================================
+ERROR: test_unicode_bom (template.EncodingTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/template.py", line 43, in test_unicode_bom
+    template = Template(filename='./test_htdocs/bom.html', module_directory='./test_htdocs')
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 71, in __init__
+    del sys.modules[self.module_id]
+KeyError: __test_htdocs_bom_html
+
+======================================================================
+ERROR: test_unicode_file (template.EncodingTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/template.py", line 39, in test_unicode_file
+    template = Template(filename='./test_htdocs/unicode.html', module_directory='./test_htdocs')
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 71, in __init__
+    del sys.modules[self.module_id]
+KeyError: __test_htdocs_unicode_html
+
+======================================================================
+ERROR: test_basic (template.ModuleDirTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/template.py", line 333, in test_basic
+    t = Template(filename='./test_htdocs/modtest.html', module_directory='./test_htdocs/modules')
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 71, in __init__
+    del sys.modules[self.module_id]
+KeyError: __test_htdocs_modtest_html
+
+======================================================================
+ERROR: test_callable (template.ModuleDirTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/template.py", line 343, in test_callable
+    t = lookup.get_template('/modtest.html')
+  File "/home/tinuviel/svn/mako/lib/mako/lookup.py", line 110, in _TemplateLookup__load
+    self.__collection[uri] = Template(uri=uri, filename=posixpath.normpath(filename), lookup=self, module_filename=(self.modulename_callable is not None and self.modulename_callable(filename, uri) or None), **self.template_args)
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 71, in __init__
+    del sys.modules[self.module_id]
+KeyError: _modtest_html
+
+======================================================================
+ERROR: test that 'caller' is non-None only if the immediate <%def> was called via <%call>
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/call.py", line 122, in test_conditional_call
+    assert result_lines(t.render()) == [
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 110, in render
+    return runtime._render(self, self.callable_, args, data)
+  File "/home/tinuviel/svn/mako/lib/mako/runtime.py", line 287, in _render
+    _render_context(template, callable_, context, *args, **_kwargs_for_callable(callable_, data))
+  File "/home/tinuviel/svn/mako/lib/mako/runtime.py", line 304, in _render_context
+    _exec_template(inherit, lclcontext, args=args, kwargs=kwargs)
+  File "/home/tinuviel/svn/mako/lib/mako/runtime.py", line 337, in _exec_template
+    callable_(context, *args, **kwargs)
+  File "memory:0x95L", line 35, in render_body
+  File "memory:0x95L", line 17, in a
+  File "memory:0x95L", line 62, in render_a
+  File "memory:0x95L", line 49, in b
+  File "memory:0x95L", line 81, in render_b
+  File "/home/tinuviel/svn/mako/lib/mako/runtime.py", line 80, in __getattr__
+    return getattr(self._get_caller(), key)
+AttributeError: body
+
+======================================================================
+ERROR: test_regular_defs (call.CallTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/call.py", line 323, in test_regular_defs
+    assert result_lines(t.render()) == [
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 110, in render
+    return runtime._render(self, self.callable_, args, data)
+  File "/home/tinuviel/svn/mako/lib/mako/runtime.py", line 287, in _render
+    _render_context(template, callable_, context, *args, **_kwargs_for_callable(callable_, data))
+  File "/home/tinuviel/svn/mako/lib/mako/runtime.py", line 304, in _render_context
+    _exec_template(inherit, lclcontext, args=args, kwargs=kwargs)
+  File "/home/tinuviel/svn/mako/lib/mako/runtime.py", line 337, in _exec_template
+    callable_(context, *args, **kwargs)
+  File "memory:0x99L", line 58, in render_body
+  File "memory:0x99L", line 28, in b
+  File "memory:0x99L", line 107, in render_b
+  File "/home/tinuviel/svn/mako/lib/mako/runtime.py", line 211, in wrap_stackframe
+    return func(context, *args, **kwargs)
+  File "memory:0x99L", line 18, in a
+  File "/home/tinuviel/svn/mako/lib/mako/runtime.py", line 80, in __getattr__
+    return getattr(self._get_caller(), key)
+AttributeError: body
+
+======================================================================
+ERROR: test_basic (call.SelfCacheTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/call.py", line 374, in test_basic
+    t = Template("""
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 49, in __init__
+    (code, module) = _compile_text(self, text, filename)
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 188, in _compile_text
+    node = lexer.parse()
+  File "/home/tinuviel/svn/mako/lib/mako/lexer.py", line 164, in parse
+    if self.match_python_block():
+  File "/home/tinuviel/svn/mako/lib/mako/lexer.py", line 278, in match_python_block
+    self.append_node(parsetree.Code, self.escape_code(text), match.group(1)=='!', lineno=line, pos=pos)
+  File "/home/tinuviel/svn/mako/lib/mako/lexer.py", line 97, in append_node
+    node = nodecls(*args, **kwargs)
+  File "/home/tinuviel/svn/mako/lib/mako/parsetree.py", line 101, in __init__
+    self.code = ast.PythonCode(text, **self.exception_kwargs)
+  File "/home/tinuviel/svn/mako/lib/mako/ast.py", line 45, in __init__
+    expr = parse(code.lstrip(), "exec", **exception_kwargs)
+  File "/home/tinuviel/svn/mako/lib/mako/ast.py", line 23, in parse
+    return compiler_parse(code, mode)
+  File "/home/tinuviel/fepy/r6/Lib/fepy/ast.py", line 25, in parse
+    node = parser.ParseFileInput()
+SyntaxException: (SyntaxError) 'return' outside function (<string>, line 2) ('global cached\nif cached:\n    return "cached: " + c') at line: 6 char: 13
+
+======================================================================
+ERROR: test the html_error_template with a Template containing utf8 chars
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 110, in render
+    return runtime._render(self, self.callable_, args, data)
+  File "/home/tinuviel/svn/mako/lib/mako/runtime.py", line 287, in _render
+    _render_context(template, callable_, context, *args, **_kwargs_for_callable(callable_, data))
+  File "/home/tinuviel/svn/mako/lib/mako/runtime.py", line 304, in _render_context
+    _exec_template(inherit, lclcontext, args=args, kwargs=kwargs)
+  File "/home/tinuviel/svn/mako/lib/mako/runtime.py", line 337, in _exec_template
+    callable_(context, *args, **kwargs)
+  File "memory:0xA0L", line 80, in render_body
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 211, in _get_module_info
+    return ModuleInfo._modules[filename]
+  File "/home/tinuviel/fepy/r6/Lib/weakref.py", line 54, in __getitem__
+    o = self.data[key]()
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 211, in _get_module_info
+    return ModuleInfo._modules[filename]
+  File "/home/tinuviel/fepy/r6/Lib/weakref.py", line 54, in __getitem__
+    o = self.data[key]()
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 211, in _get_module_info
+    return ModuleInfo._modules[filename]
+  File "/home/tinuviel/fepy/r6/Lib/weakref.py", line 54, in __getitem__
+    o = self.data[key]()
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 211, in _get_module_info
+    return ModuleInfo._modules[filename]
+  File "/home/tinuviel/fepy/r6/Lib/weakref.py", line 54, in __getitem__
+    o = self.data[key]()
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 211, in _get_module_info
+    return ModuleInfo._modules[filename]
+  File "/home/tinuviel/fepy/r6/Lib/weakref.py", line 54, in __getitem__
+    o = self.data[key]()
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 211, in _get_module_info
+    return ModuleInfo._modules[filename]
+  File "/home/tinuviel/fepy/r6/Lib/weakref.py", line 54, in __getitem__
+    o = self.data[key]()
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 211, in _get_module_info
+    return ModuleInfo._modules[filename]
+  File "/home/tinuviel/fepy/r6/Lib/weakref.py", line 54, in __getitem__
+    o = self.data[key]()
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 211, in _get_module_info
+    return ModuleInfo._modules[filename]
+  File "/home/tinuviel/fepy/r6/Lib/weakref.py", line 54, in __getitem__
+    o = self.data[key]()
+  File "/home/tinuviel/svn/mako/lib/mako/exceptions.py", line 104, in _init
+    (line_map, template_lines) = mods[filename]
+  File "/home/tinuviel/svn/mako/test/exceptions_.py", line 48, in test_utf8_html_error_template
+    template = Template(code)
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 49, in __init__
+    (code, module) = _compile_text(self, text, filename)
+  File "/home/tinuviel/svn/mako/lib/mako/template.py", line 188, in _compile_text
+    node = lexer.parse()
+  File "/home/tinuviel/svn/mako/lib/mako/lexer.py", line 156, in parse
+    if self.match_control_line():
+  File "/home/tinuviel/svn/mako/lib/mako/lexer.py", line 314, in match_control_line
+    self.append_node(parsetree.ControlLine, keyword, isend, self.escape_code(text))
+  File "/home/tinuviel/svn/mako/lib/mako/lexer.py", line 97, in append_node
+    node = nodecls(*args, **kwargs)
+  File "/home/tinuviel/svn/mako/lib/mako/parsetree.py", line 59, in __init__
+    code = ast.PythonFragment(text, **self.exception_kwargs)
+  File "/home/tinuviel/svn/mako/lib/mako/ast.py", line 150, in __init__
+    raise exceptions.CompileException("Fragment '%s' is not a partial control statement" % code, **exception_kwargs)
+UnicodeEncodeError: 'ascii' codec can't decode byte 0 in position 4: ordinal not in range
+
+======================================================================
+FAIL: test_code (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 178, in test_code
+    assert repr(nodes) == r"""TemplateNode({}, [Text(u'\n        some text\n        \n        ', (1, 1)), Code(u'\nprint "hi"\nfor x in range(1,5):\n    print x\n        \n', False, (4, 9)), Text(u'\n        \n        more text\n        \n        ', (8, 11)), Code(u'\nimport foo\n        \n', True, (12, 9)), Text(u'\n        ', (14, 11))])"""
+AssertionError
+
+======================================================================
+FAIL: test_code_and_tags (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 201, in test_code_and_tags
+    assert repr(nodes) == r"""TemplateNode({}, [Text(u'\n', (1, 1)), NamespaceTag(u'namespace', {u'name': u'foo'}, (2, 1), ["Text(u'\\n    ', (2, 24))", 'DefTag(u\'def\', {u\'name\': u\'x()\'}, (3, 5), ["Text(u\'\\\\n        this is x\\\\n    \', (3, 22))"])', "Text(u'\\n    ', (5, 12))", 'DefTag(u\'def\', {u\'name\': u\'y()\'}, (6, 5), ["Text(u\'\\\\n        this is y\\\\n    \', (6, 22))"])', "Text(u'\\n', (8, 12))"]), Text(u'\n\n', (9, 14)), Code(u'\nresult = []\ndata = get_data()\nfor x in data:\n    result.append(x+7)\n\n', False, (11, 1)), Text(u'\n\n    result: ', (16, 3)), CallTag(u'call', {u'expr': u'foo.x(result)'}, (18, 13), []), Text(u'\n', (18, 42))])"""
+AssertionError
+
+======================================================================
+FAIL: test_comments (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 411, in test_comments
+    assert repr(nodes) == r"""TemplateNode({}, [Text(u'\n<style>\n #someselector\n # other non comment stuff\n</style>\n', (1, 1)), Comment(u'a comment', (6, 1)), Text(u'\n# also not a comment\n\n', (7, 1)), Comment(u'this is a comment', (10, 1)), Text(u'   \nthis is ## not a comment\n\n', (11, 1)), Comment(u' multiline\ncomment\n', (14, 1)), Text(u'\n\nhi\n', (16, 8))])"""
+AssertionError
+
+======================================================================
+FAIL: test_control_lines (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 279, in test_control_lines
+    assert repr(nodes) == r"""TemplateNode({}, [Text(u'\ntext text la la\n', (1, 1)), ControlLine(u'if', u'if foo():', False, (3, 1)), Text(u' mroe text la la blah blah\n', (4, 1)), ControlLine(u'if', u'endif', True, (5, 1)), Text(u'\n        and osme more stuff\n', (6, 1)), ControlLine(u'for', u'for l in range(1,5):', False, (8, 1)), Text(u'    tex tesl asdl l is ', (9, 1)), Expression(u'l', [], (9, 24)), Text(u' kfmas d\n', (9, 28)), ControlLine(u'for', u'endfor', True, (10, 1)), Text(u'    tetx text\n    \n', (11, 1))])"""
+AssertionError
+
+======================================================================
+FAIL: test_control_lines_2 (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 291, in test_control_lines_2
+    assert repr(nodes) == r"""TemplateNode({}, [Text(u'\n\n\n', (1, 1)), ControlLine(u'for', u"for file in requestattr['toc'].filenames:", False, (4, 1)), Text(u'    x\n', (5, 1)), ControlLine(u'for', u'endfor', True, (6, 1))])"""
+AssertionError
+
+======================================================================
+FAIL: test_crlf (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 387, in test_crlf
+    assert repr(nodes) == r"""TemplateNode({}, [Text(u'<html>\r\n\r\n', (1, 1)), PageTag(u'page', {}, (3, 1), []), Text(u'\r\n\r\nlike the name says.\r\n\r\n', (3, 9)), ControlLine(u'for', u'for x in [1,2,3]:', False, (7, 1)), Text(u'        ', (8, 1)), Expression(u'x', [], (8, 9)), Text(u'', (8, 13)), ControlLine(u'for', u'endfor', True, (9, 1)), Text(u'\r\n', (10, 1)), DefTag(u'def', {u'name': u'hi()'}, (11, 1), ["Text(u'\\r\\n    hi!\\r\\n', (11, 19))"]), Text(u'\r\n\r\n</html>', (13, 8))])"""
+AssertionError
+
+======================================================================
+FAIL: test_docs (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 425, in test_docs
+    assert repr(nodes) == r"""TemplateNode({}, [Text(u'\n        ', (1, 1)), Comment(u'\n            this is a comment\n        ', (2, 9)), Text(u'\n        ', (4, 16)), DefTag(u'def', {u'name': u'foo()'}, (5, 9), ["Text(u'\\n            ', (5, 28))", "Comment(u'\\n                this is the foo func\\n            ', (6, 13))", "Text(u'\\n        ', (8, 20))"]), Text(u'\n        ', (9, 16))])"""
+AssertionError
+
+======================================================================
+FAIL: test some slightly trickier expressions.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 136, in test_expr_in_attribute
+    assert repr(nodes) == r"""TemplateNode({}, [Text(u'\n            ', (1, 1)), CallTag(u'call', {u'expr': u"foo>bar and 'lala' or 'hoho'"}, (2, 13), []), Text(u'\n            ', (2, 57)), CallTag(u'call', {u'expr': u'foo<bar and hoho>lala and "x" + "y"'}, (3, 13), []), Text(u'\n        ', (3, 64))])"""
+AssertionError
+
+======================================================================
+FAIL: test_expression (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 212, in test_expression
+    assert repr(nodes) == r"""TemplateNode({}, [Text(u'\n        this is some ', (1, 1)), Expression(u'text', [], (2, 22)), Text(u' and this is ', (2, 29)), Expression(u'textwith ', ['escapes', 'moreescapes'], (2, 42)), Text(u'\n        ', (2, 76)), DefTag(u'def', {u'name': u'hi()'}, (3, 9), ["Text(u'\\n            give me ', (3, 27))", "Expression(u'foo()', [], (4, 21))", "Text(u' and ', (4, 29))", "Expression(u'bar()', [], (4, 34))", "Text(u'\\n        ', (4, 42))"]), Text(u'\n        ', (5, 16)), Expression(u'hi()', [], (6, 9)), Text(u'\n', (6, 16))])"""
+AssertionError
+
+======================================================================
+FAIL: test_integration (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 382, in test_integration
+    assert repr(nodes) == r"""TemplateNode({}, [NamespaceTag(u'namespace', {u'name': u'foo', u'file': u'somefile.html'}, (1, 1), []), Text(u'\n', (1, 46)), Comment(u'inherit from foobar.html', (2, 1)), InheritTag(u'inherit', {u'file': u'foobar.html'}, (3, 1), []), Text(u'\n\n', (3, 31)), DefTag(u'def', {u'name': u'header()'}, (5, 1), ["Text(u'\\n     <div>header</div>\\n', (5, 23))"]), Text(u'\n', (7, 8)), DefTag(u'def', {u'name': u'footer()'}, (8, 1), ["Text(u'\\n    <div> footer</div>\\n', (8, 23))"]), Text(u'\n\n<table>\n', (10, 8)), ControlLine(u'for', u'for j in data():', False, (13, 1)), Text(u'    <tr>\n', (14, 1)), ControlLine(u'for', u'for x in j:', False, (15, 1)), Text(u'            <td>Hello ', (16, 1)), Expression(u'x', ['h'], (16, 23)), Text(u'</td>\n', (16, 30)), ControlLine(u'for', u'endfor', True, (17, 1)), Text(u'    </tr>\n', (18, 1)), ControlLine(u'for', u'endfor', True, (19, 1)), Text(u'</table>\n', (20, 1))])"""
+AssertionError
+
+======================================================================
+FAIL: test_long_control_lines (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 302, in test_long_control_lines
+    assert repr(nodes) == r"""TemplateNode({}, [Text(u'\n', (1, 1)), ControlLine(u'for', u"for file in \\\n        requestattr['toc'].filenames:", False, (2, 1)), Text(u'        x\n', (4, 1)), ControlLine(u'for', u'endfor', True, (5, 1)), Text(u'        ', (6, 1))])"""
+AssertionError
+
+======================================================================
+FAIL: test_nesting (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 158, in test_nesting
+    assert repr(nodes) == r"""TemplateNode({}, [Text(u'\n        \n        ', (1, 1)), NamespaceTag(u'namespace', {u'name': u'ns'}, (3, 9), ["Text(u'\\n            ', (3, 31))", 'DefTag(u\'def\', {u\'name\': u\'lala(hi, there)\'}, (4, 13), ["Text(u\'\\\\n                \', (4, 42))", "CallTag(u\'call\', {u\'expr\': u\'something()\'}, (5, 17), [])", "Text(u\'\\\\n            \', (5, 44))"])', "Text(u'\\n        ', (6, 20))"]), Text(u'\n        \n        ', (7, 22))])"""
+AssertionError
+
+======================================================================
+FAIL: test_pagetag (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 145, in test_pagetag
+    assert repr(nodes) == r"""TemplateNode({}, [Text(u'\n            ', (1, 1)), PageTag(u'page', {u'cached': u'True', u'args': u'a, b'}, (2, 13), []), Text(u'\n            \n            some template\n        ', (2, 48))])"""
+AssertionError
+
+======================================================================
+FAIL: test_preprocess (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 436, in test_preprocess
+    assert repr(nodes) == r"""TemplateNode({}, [Text(u'\n    hi\n', (1, 1)), Comment(u'old style comment', (3, 1)), Comment(u'another comment', (4, 1))])"""
+AssertionError
+
+======================================================================
+FAIL: test_ternary_control (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 357, in test_ternary_control
+    assert repr(nodes) == r"""TemplateNode({}, [Text(u'\n', (1, 1)), ControlLine(u'if', u'if x:', False, (2, 1)), Text(u'            hi\n', (3, 1)), ControlLine(u'elif', u'elif y+7==10:', False, (4, 1)), Text(u'            there\n', (5, 1)), ControlLine(u'elif', u'elif lala:', False, (6, 1)), Text(u'            lala\n', (7, 1)), ControlLine(u'else', u'else:', False, (8, 1)), Text(u'            hi\n', (9, 1)), ControlLine(u'if', u'endif', True, (10, 1))])"""
+AssertionError
+
+======================================================================
+FAIL: test_text_and_tag (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 20, in test_text_and_tag
+    assert repr(node) == r"""TemplateNode({}, [Text(u'\n<b>Hello world</b>\n        ', (1, 1)), DefTag(u'def', {u'name': u'foo()'}, (3, 9), ["Text(u'\\n                this is a def.\\n        ', (3, 28))"]), Text(u'\n        \n        and some more text.\n', (5, 16))])"""
+AssertionError
+
+======================================================================
+FAIL: test_text_tag (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 100, in test_text_tag
+    assert repr(node) == r"""TemplateNode({}, [Text(u'\n', (1, 1)), Comment(u'comment', (2, 1)), ControlLine(u'if', u'if foo:', False, (3, 1)), Text(u'            hi\n', (4, 1)), ControlLine(u'if', u'endif', True, (5, 1)), Text(u'        ', (6, 1)), TextTag(u'text', {}, (6, 9), ['Text(u\'\\n            # more code\\n            \\n            % more code\\n            <%illegal compionent>/></>\\n            <%def name="laal()">def</%def>\\n            \\n            \\n        \', (6, 16))']), Text(u'\n\n        ', (14, 17)), DefTag(u'def', {u'name': u'foo()'}, (16, 9), ["Text(u'this is foo', (16, 28))"]), Text(u'\n        \n', (16, 46)), ControlLine(u'if', u'if bar:', False, (18, 1)), Text(u'            code\n', (19, 1)), ControlLine(u'if', u'endif', True, (20, 1)), Text(u'        ', (21, 1))])"""
+AssertionError
+
+======================================================================
+FAIL: test_tricky_code (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 233, in test_tricky_code
+    assert repr(nodes) == r"""TemplateNode({}, [Code(u"print 'hi %>' \n", False, (1, 1))])"""
+AssertionError
+
+======================================================================
+FAIL: test_tricky_code_2 (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 248, in test_tricky_code_2
+    assert repr(nodes) == r"""TemplateNode({}, [Code(u" \n        # someone's comment\n        \n", False, (1, 1)), Text(u'\n        ', (3, 11))])"""
+AssertionError
+
+======================================================================
+FAIL: test_tricky_expression (lexer.LexerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/lexer.py", line 221, in test_tricky_expression
+    assert repr(nodes) == r"""TemplateNode({}, [Text(u'\n        \n            ', (1, 1)), Expression(u'x and "|" or "hi"', [], (3, 13)), Text(u'\n        ', (3, 33))])"""
+AssertionError
+
+======================================================================
+FAIL: test the 'input_encoding' flag on Template, and that unicode objects arent double-decoded
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/template.py", line 129, in test_input_encoding
+    assert res == u"hello ??l??sk"
+AssertionError
+
+======================================================================
+FAIL: test_unicode_literal_in_code (template.EncodingTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/template.py", line 94, in test_unicode_literal_in_code
+    assert template.render_unicode().strip() == u"""Alors vous imaginez ma surprise, au lever du jour, quand une dr??le de petit voix m???a r??veill??. Elle disait: ?? S???il vous pla??t??? dessine-moi un mouton! ??"""
+AssertionError
+
+======================================================================
+FAIL: test_unicode_literal_in_controlline (template.EncodingTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/template.py", line 105, in test_unicode_literal_in_controlline
+    assert template.render_unicode().strip() == u"""hi, dr??le de petit voix m???a r??veill??."""
+AssertionError
+
+======================================================================
+FAIL: test_unicode_literal_in_def (template.EncodingTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/template.py", line 115, in test_unicode_literal_in_def
+    assert flatten_result(template.render_unicode()) == u"""Foo: ??rv??zt??r?? t??k??rf??r??g??p Bar: ??RV??ZT??R?? T??K??RF??R??G??P"""
+AssertionError
+
+======================================================================
+FAIL: test_unicode_literal_in_expr (template.EncodingTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/template.py", line 86, in test_unicode_literal_in_expr
+    assert template.render_unicode().strip() == u"""Alors vous imaginez ma surprise, au lever du jour, quand une dr??le de petit voix m???a r??veill??. Elle disait: ?? S???il vous pla??t??? dessine-moi un mouton! ??"""
+AssertionError
+
+======================================================================
+FAIL: test_unicode_memory (template.EncodingTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/template.py", line 60, in test_unicode_memory
+    assert template.render_unicode() == u"""Alors vous imaginez ma surprise, au lever du jour, quand une dr??le de petit voix m???a r??veill??. Elle disait: ?? S???il vous pla??t??? dessine-moi un mouton! ??"""
+AssertionError
+
+======================================================================
+FAIL: test_unicode_text (template.EncodingTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/template.py", line 67, in test_unicode_text
+    assert template.render_unicode() == u"""Alors vous imaginez ma surprise, au lever du jour, quand une dr??le de petit voix m???a r??veill??. Elle disait: ?? S???il vous pla??t??? dessine-moi un mouton! ??"""
+AssertionError
+
+======================================================================
+FAIL: test_unicode_text_ccall (template.EncodingTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/template.py", line 80, in test_unicode_text_ccall
+    assert flatten_result(template.render_unicode()) == u"""Alors vous imaginez ma surprise, au lever du jour, quand une dr??le de petit voix m???a r??veill??. Elle disait: ?? S???il vous pla??t??? dessine-moi un mouton! ??"""
+AssertionError
+
+======================================================================
+FAIL: test defs calling each other
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/def.py", line 58, in test_inter_def
+    assert "a" in template.module.render_b.func_code.co_varnames
+AssertionError
+
+======================================================================
+FAIL: test_pageargs (inheritance.InheritanceTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tinuviel/svn/mako/test/inheritance.py", line 201, in test_pageargs
+    assert result_lines(collection.get_template('index').render(x=5,y=10)) == [
+AssertionError
+
+----------------------------------------------------------------------
+Ran 183 tests in 29.676s
+
+FAILED (failures=30, errors=11)
