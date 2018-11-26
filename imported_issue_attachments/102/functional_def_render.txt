@@ -1,0 +1,21 @@
+In [24]: from mako.template import Template
+
+In [25]: 
+
+In [26]: template = Template("""
+   ....:     <%def name="hi(name)">
+   ....:         hi ${name}!
+   ....:     </%def>
+   ....: 
+   ....:     <%def name="bye(name)">
+   ....:         bye ${name}!
+   ....:     </%def>
+   ....: """)
+
+In [27]: 
+
+In [28]: print template.get_def("hi").render(name="ed")
+
+        hi ed!
+    
+
