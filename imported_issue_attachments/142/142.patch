@@ -1,0 +1,72 @@
+diff -r 60f9a3032300 mako/exceptions.py
+--- a/mako/exceptions.py	Sun Mar 06 16:20:02 2011 -0500
++++ b/mako/exceptions.py	Mon Mar 14 14:53:20 2011 -0400
+@@ -279,7 +279,7 @@
+     else:
+         lines = None
+ %>
+-<h3>${tback.errorname}: ${tback.message}</h3>
++<h3>${tback.errorname}: ${tback.message|h}</h3>
+ 
+ % if lines:
+     <div class="sample">
+diff -r 60f9a3032300 test/test_exceptions.py
+--- a/test/test_exceptions.py	Sun Mar 06 16:20:02 2011 -0500
++++ b/test/test_exceptions.py	Mon Mar 14 14:53:20 2011 -0400
+@@ -20,8 +20,7 @@
+             assert False
+         except exceptions.CompileException, ce:
+             html_error = exceptions.html_error_template().render_unicode()
+-            assert ("CompileException: Fragment 'i = 0' is not a partial "
+-                    "control statement") in html_error
++            assert ("CompileException: Fragment &#39;i = 0&#39; is not a partial control statement at line: 2 char: 1") in html_error
+             assert '<style>' in html_error
+             html_error_stripped = html_error.strip()
+             assert html_error_stripped.startswith('<html>')
+@@ -75,10 +74,8 @@
+             template.render_unicode()
+         except exceptions.CompileException, ce:
+             html_error = exceptions.html_error_template().render()
+-            assert ("CompileException: Fragment 'if 2 == 2: /an "
+-                    "error' is not a partial control "
+-                    "statement at line: 2 char: 1") in \
+-                    html_error.decode('utf-8')
++            assert ("CompileException: Fragment &#39;if 2 == 2: /an error&#39; is not a partial control statement at line: 2 char: 1") in \
++                    html_error
+  
+             if util.py3k:
+                 assert u"3 ${&#39;привет&#39;}".encode(sys.getdefaultencoding(),
+@@ -185,5 +182,4 @@
+         # and don't even send what we have.
+         html_error = exceptions.html_error_template().\
+                     render_unicode(error=v, traceback=None)
+- 
+-        assert "local variable 'y' referenced" in html_error
++        assert "local variable &#39;y&#39; referenced before assignment" in html_error
+diff -r 60f9a3032300 test/test_template.py
+--- a/test/test_template.py	Sun Mar 06 16:20:02 2011 -0500
++++ b/test/test_template.py	Mon Mar 14 14:53:20 2011 -0400
+@@ -12,6 +12,23 @@
+     skip_if, assert_raises
+ 
+ class EncodingTest(TemplateTest):
++    def test_escapes_html_tags(self):
++        from mako.exceptions import html_error_template
++
++        x = Template("""
++        X:
++        <% raise Exception('<span style="color:red">Foobar</span>') %>
++        """)
++
++        try:
++            x.render()
++        except:
++            # <h3>Exception: <span style="color:red">Foobar</span></h3>
++            markup = html_error_template().render(full=False, css=False)
++            print markup
++            assert '<span style="color:red">Foobar</span></h3>' not in markup
++            assert '&lt;span style=&#34;color:red&#34;&gt;Foobar&lt;/span&gt;' in markup
++    
+     def test_unicode(self):
+         self._do_memory_test(
+             u"""Alors vous imaginez ma surprise, au lever du jour, quand une drôle de petite voix m’a réveillé. Elle disait: « S’il vous plaît… dessine-moi un mouton! »""",
