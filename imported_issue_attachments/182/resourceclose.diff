@@ -1,0 +1,90 @@
+diff -r f80f43cc6317 .hgignore
+--- a/.hgignore	Thu Feb 02 12:16:42 2012 -0500
++++ b/.hgignore	Mon Feb 20 20:16:29 2012 -0500
+@@ -5,3 +5,4 @@
+ .orig$
+ Mako.egg-info
+ easy-install.pth
++env.*/
+diff -r f80f43cc6317 mako/template.py
+--- a/mako/template.py	Thu Feb 02 12:16:42 2012 -0500
++++ b/mako/template.py	Mon Feb 20 20:16:29 2012 -0500
+@@ -307,30 +307,44 @@
+             filemtime = os.stat(filename)[stat.ST_MTIME]
+             if not os.path.exists(path) or \
+                         os.stat(path)[stat.ST_MTIME] < filemtime:
++                fp = open(filename, 'rb')
++                data = fp.read()
++                fp.close()
+                 _compile_module_file(
+                             self, 
+-                            open(filename, 'rb').read(), 
++                            data,
+                             filename, 
+                             path,
+                             self.module_writer)
+-            module = imp.load_source(self.module_id, path, open(path, 'rb'))
++            mfp = open(path, 'rb')
++            module = imp.load_source(self.module_id, path, mfp)
++            mfp.close()
+             del sys.modules[self.module_id]
+             if module._magic_number != codegen.MAGIC_NUMBER:
++                # avoid resource warning on python 3
++                fp = open(filename, 'rb')
++                data = fp.read()
++                fp.close()
+                 _compile_module_file(
+                             self, 
+-                            open(filename, 'rb').read(), 
++                            data, 
+                             filename, 
+                             path,
+                             self.module_writer)
+-                module = imp.load_source(self.module_id, path, open(path, 'rb'))
++                mfp = open(path, 'rb')
++                module = imp.load_source(self.module_id, path, mfp)
++                mfp.close()
+                 del sys.modules[self.module_id]
+             ModuleInfo(module, path, self, filename, None, None)
+         else:
+             # template filename and no module directory, compile code
+             # in memory
++            fp = open(filename, 'rb')
++            data = fp.read()
++            fp.close()
+             code, module = _compile_text(
+                                 self, 
+-                                open(filename, 'rb').read(), 
++                                data, 
+                                 filename)
+             self._source = None
+             self._code = code
+@@ -534,7 +548,10 @@
+         if self.module_source is not None:
+             return self.module_source
+         else:
+-            return open(self.module_filename).read()
++            fp = open(self.module_filename)
++            data = fp.read()
++            fp.close()
++            return data
+  
+     @property
+     def source(self):
+@@ -546,11 +563,13 @@
+             else:
+                 return self.template_source
+         else:
++            fp = open(self.template_filename)
++            data = fp.read()
++            fp.close()
+             if self.module._source_encoding:
+-                return open(self.template_filename, 'rb').read().\
+-                                decode(self.module._source_encoding)
++                return data.decode(self.module._source_encoding)
+             else:
+-                return open(self.template_filename).read()
++                return data
+  
+ def _compile_text(template, text, filename):
+     identifier = template.module_id
