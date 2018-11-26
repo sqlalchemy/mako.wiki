@@ -1,0 +1,10 @@
+--- a/mako/ext/babelplugin.py    2012-03-14 15:06:03.317278800 +0100
++++ b/mako/ext/babelplugin.py    2012-03-14 15:00:16.041282704 +0100
+@@ -110,6 +110,7 @@
+ 
+         if isinstance(code, str):
+             code = code.encode('ascii', 'backslashreplace')
++            code = code.decode('ascii')
+         code = StringIO(code)
+         for lineno, funcname, messages, python_translator_comments \
+                 in extract_python(code, keywords, comment_tags, options):
