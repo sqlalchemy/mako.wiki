@@ -1,0 +1,21 @@
+diff -r b00d675aa21a mako/codegen.py
+--- a/mako/codegen.py	Fri Dec 21 00:00:22 2012 -0500
++++ b/mako/codegen.py	Thu Feb 14 22:24:11 2013 -0800
+@@ -33,7 +33,7 @@
+                 disable_unicode=False,
+                 strict_undefined=False,
+                 enable_loop=True,
+-                reserved_names=()):
++                reserved_names=None):
+ 
+     """Generate module source code given a parsetree node,
+       uri, and optional source filename"""
+@@ -45,6 +45,8 @@
+     if not compat.py3k and isinstance(source_encoding, compat.text_type):
+         source_encoding = source_encoding.encode(source_encoding)
+ 
++    if reserved_names is None:
++        reserved_names = set()
+ 
+     buf = util.FastEncodingBuffer()
+ 
