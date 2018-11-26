@@ -1,0 +1,37 @@
+Index: lib/mako/template.py
+===================================================================
+--- lib/mako/template.py	(revision 189)
++++ lib/mako/template.py	(working copy)
+@@ -48,6 +48,10 @@
+             # if template filename and a module directory, load
+             # a filesystem-based module file, generating if needed
+             if module_directory is not None:
++                if '$' in module_directory:
++                    import string
++                    templ = string.Template(module_directory)
++                    module_directory = templ.substitute(directory=os.path.dirname(filename))
+                 u = self.uri
+                 if u[0] == '/':
+                     u = u[1:]
+Index: test/lookup.py
+===================================================================
+--- test/lookup.py	(revision 189)
++++ test/lookup.py	(working copy)
+@@ -55,6 +55,14 @@
+         """test that the _uri_cache dictionary is available"""
+         tl._uri_cache[('foo', 'bar')] = '/some/path'
+         assert tl._uri_cache[('foo', 'bar')] == '/some/path'
+-        
++
++    def test_module_directory(self):
++        import posixpath
++        tl = lookup.TemplateLookup(
++                directories=['./test_htdocs'],
++                module_directory='$directory')
++        t = tl.get_template('index.html')
++        assert t.module.__file__ == os.path.dirname(t.filename)+'/index.html.py'
++
+ if __name__ == '__main__':
+-    unittest.main()
+\ No newline at end of file
++    unittest.main()
