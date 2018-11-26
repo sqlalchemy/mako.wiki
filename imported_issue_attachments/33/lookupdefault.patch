@@ -1,0 +1,28 @@
+Index: template.py
+===================================================================
+--- template.py	（版本 251）
++++ template.py	（工作副本）
+@@ -37,8 +37,13 @@
+         else:
+             self.module_id = "memory:" + hex(id(self))
+             self.uri = self.module_id
+-        
+-        self.default_filters = default_filters
++        if lookup:
++            self.default_filters = ( default_filters == ['unicode'] ) and lookup.template_args['default_filters'] or default_filters
++            self.output_encoding = output_encoding or lookup.template_args['output_encoding']
++        else:
++            self.default_filters = default_filters
++            self.output_encoding = output_encoding
++            
+         self.buffer_filters = buffer_filters
+         self.input_encoding = input_encoding
+         self.imports = imports
+@@ -90,7 +95,6 @@
+         self.format_exceptions = format_exceptions
+         self.error_handler = error_handler
+         self.lookup = lookup
+-        self.output_encoding = output_encoding
+         self.cache_type = cache_type
+         self.cache_dir = cache_dir
+         self.cache_url = cache_url
