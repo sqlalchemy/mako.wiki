@@ -1,0 +1,23 @@
+Index: lib/mako/pygen.py
+===================================================================
+--- lib/mako/pygen.py	(revision 275)
++++ lib/mako/pygen.py	(working copy)
+@@ -166,8 +166,17 @@
+         
+         stripspace is a string of space that will be truncated from the start of the line
+         before indenting."""
+-        return re.sub(r"^%s" % stripspace, self.indentstring * self.indent, line)
++        # Temporary workaround for Mono bug #81714
++        #return re.sub(r"^%s" % stripspace, self.indentstring * self.indent, line)
+ 
++        # XXX
++        if stripspace is None:
++            return line
++
++        if line.startswith(stripspace):
++            line = self.indentstring * self.indent + line[len(stripspace):]
++        return line
++
+     def _reset_multi_line_flags(self):
+         """reset the flags which would indicate we are in a backslashed or triple-quoted section."""
+         (self.backslashed, self.triplequoted) = (False, False) 

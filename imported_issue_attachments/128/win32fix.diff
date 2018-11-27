@@ -1,0 +1,13 @@
+Index: mako/template.py
+===================================================================
+--- mako/template.py	(revision 473)
++++ mako/template.py	(working copy)
+@@ -93,6 +93,8 @@
+                 u = self.uri
+                 if u[0] == '/':
+                     u = u[1:]
++                elif sys.platform == 'win32' and u[1] == ':' and u[2] in '/\\':
++                    u = u[3:]
+                 path = os.path.abspath(
+                         os.path.join(
+                             module_directory.replace('/', os.path.sep), 

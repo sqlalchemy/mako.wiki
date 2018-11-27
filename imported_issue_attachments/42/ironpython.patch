@@ -1,0 +1,66 @@
+Index: lib/mako/ast.py
+===================================================================
+--- lib/mako/ast.py	(revision 275)
++++ lib/mako/ast.py	(working copy)
+@@ -6,12 +6,18 @@
+ 
+ """utilities for analyzing expressions and blocks of Python code, as well as generating Python from AST nodes"""
+ 
++import sys
+ from compiler import ast, visitor
+ from compiler import parse as compiler_parse
+ from mako import util, exceptions
+ from StringIO import StringIO
+ import re
+ 
++if sys.platform == 'cli':
++    # __builtins__ is not a dict in IronPython
++    import __builtin__
++    __builtins__ = __builtin__.__dict__
++
+ def parse(code, mode, **exception_kwargs):
+     try:
+         return compiler_parse(code, mode)
+Index: lib/mako/lexer.py
+===================================================================
+--- lib/mako/lexer.py	(revision 275)
++++ lib/mako/lexer.py	(working copy)
+@@ -6,6 +6,7 @@
+ 
+ """provides the Lexer class for parsing template strings into parse trees."""
+ 
++import sys
+ import re, codecs
+ from mako import parsetree, exceptions
+ from mako.pygen import adjust_whitespace
+@@ -86,6 +87,9 @@
+                         raise exceptions.SyntaxException("Expected: %s" % ','.join(text), **self.exception_kwargs)
+                 
+     def append_node(self, nodecls, *args, **kwargs):
++        if sys.platform == 'cli': # IronPython
++            if nodecls is parsetree.Tag:
++                nodecls = parsetree.CreateTag
+         kwargs.setdefault('source', self.text)
+         kwargs.setdefault('lineno', self.matched_lineno)
+         kwargs.setdefault('pos', self.matched_charpos)
+Index: lib/mako/parsetree.py
+===================================================================
+--- lib/mako/parsetree.py	(revision 275)
++++ lib/mako/parsetree.py	(working copy)
+@@ -151,7 +151,15 @@
+         except KeyError:
+             raise exceptions.CompileException("No such tag: '%s'" % keyword, source=kwargs['source'], lineno=kwargs['lineno'], pos=kwargs['pos'], filename=kwargs['filename'])
+         return type.__call__(cls, keyword, attributes, **kwargs)
+-        
++
++# Workaround metaclass bug in IronPython
++def CreateTag(keyword, attributes, **kwargs):
++    try:
++        cls = _TagMeta._classmap[keyword]
++    except KeyError:
++        raise exceptions.CompileException("No such tag: '%s'" % keyword, source=kwargs['source'], lineno=kwargs['lineno'], pos=kwargs['pos'], filename=kwargs['filename'])
++    return cls(keyword, attributes, **kwargs)
++
+ class Tag(Node):
+     """abstract base class for tags.
+     

@@ -1,0 +1,19 @@
+10c10,13
+< from StringIO import StringIO
+---
+> try:
+>     from cStringIO import StringIO
+> except ImportError:
+>     from StringIO import StringIO
+105c108
+<             match = re.match(r"^\s*(if|try|elif|while|for)", line)
+---
+>             match = re.match(r"^\s*(if|try|elif|while|for)[^\da-zA-Z_]+", line)
+116c119
+<                 m2 = re.match(r"^\s*(def|class|else|elif|except|finally)", line)
+---
+>                 m2 = re.match(r"^\s*(def|class|else|elif|except|finally)[^\da-zA-Z_]", line)
+141c144
+<         match = re.match(r"^\s*(else|elif|except|finally)", line)
+---
+>         match = re.match(r"^\s*(else|elif|except|finally)[^\da-zA-Z_]+", line)

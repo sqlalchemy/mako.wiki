@@ -1,0 +1,12 @@
+diff -r a4e73c1043b5 mako/template.py
+--- a/mako/template.py	Sun Nov 25 11:52:40 2012 -0500
++++ b/mako/template.py	Thu Dec 20 20:26:44 2012 -0500
+@@ -170,7 +170,7 @@
+ 
+          from mako.template import Template
+          mytemplate = Template(
+-                         file="index.html",
++                         filename="index.html",
+                          module_directory="/path/to/modules",
+                          module_writer=module_writer
+                      )

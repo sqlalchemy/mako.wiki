@@ -1,0 +1,62 @@
+diff -r f80f43cc6317 -r 02131e7d8b66 mako/ast.py
+--- a/mako/ast.py	Thu Feb 02 12:16:42 2012 -0500
++++ b/mako/ast.py	Tue Feb 14 12:31:28 2012 -0600
+@@ -83,6 +83,8 @@
+             code = "if False:pass\n" + code + "pass"
+         elif keyword == 'except':
+             code = "try:pass\n" + code + "pass"
++        elif keyword == 'with':
++            code = code + "pass"
+         else:
+             raise exceptions.CompileException(
+                                 "Unsupported control keyword: '%s'" % 
+diff -r f80f43cc6317 -r 02131e7d8b66 mako/parsetree.py
+--- a/mako/parsetree.py	Thu Feb 02 12:16:42 2012 -0500
++++ b/mako/parsetree.py	Tue Feb 14 12:31:28 2012 -0600
+@@ -64,7 +64,7 @@
+         self.text = text
+         self.keyword = keyword
+         self.isend = isend
+-        self.is_primary = keyword in ['for','if', 'while', 'try']
++        self.is_primary = keyword in ['for','if', 'while', 'try', 'with']
+         if self.isend:
+             self._declared_identifiers = []
+             self._undeclared_identifiers = []
+diff -r f80f43cc6317 -r 02131e7d8b66 mako/pygen.py
+--- a/mako/pygen.py	Thu Feb 02 12:16:42 2012 -0500
++++ b/mako/pygen.py	Tue Feb 14 12:31:28 2012 -0600
+@@ -108,7 +108,7 @@
+             # keep track of what the keyword was that indented us,
+             # if it is a python compound statement keyword
+             # where we might have to look for an "unindent" keyword
+-            match = re.match(r"^\s*(if|try|elif|while|for)", line)
++            match = re.match(r"^\s*(if|try|elif|while|for|with)", line)
+             if match:
+                 # its a "compound" keyword, so we will check for "unindentors"
+                 indentor = match.group(1)
+diff -r f80f43cc6317 -r 02131e7d8b66 test/test_ast.py
+--- a/test/test_ast.py	Thu Feb 02 12:16:42 2012 -0500
++++ b/test/test_ast.py	Tue Feb 14 12:31:28 2012 -0600
+@@ -189,6 +189,22 @@
+         eq_(parsed.declared_identifiers, set(['x']))
+         eq_(parsed.undeclared_identifiers, set())
+ 
++    def test_locate_identifiers_12(self):
++        code = """
++class ContextManager(object):
++    def __enter__(self):
++        return 1
++    def __exit__(self, exc_type, exc_value, traceback):
++        pass
++
++with ContextManager() as x, ContextManager():
++    print x
++"""
++        parsed = ast.PythonCode(code, **exception_kwargs)
++        eq_(parsed.declared_identifiers, set(['ContextManager', 'x']))
++        eq_(parsed.undeclared_identifiers, set())
++        
++
+     def test_no_global_imports(self):
+         code = """
+ from foo import *

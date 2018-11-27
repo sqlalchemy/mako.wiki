@@ -1,0 +1,4 @@
+29c29
+<         if '/' not in templatename and '.' not in templatename:
+---
+>         if '/' not in templatename: 

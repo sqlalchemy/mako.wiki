@@ -1,0 +1,30 @@
+# HG changeset patch
+# User Isaac Jurado <ijurado@econcept.es>
+# Parent a627c3aa443173236f3cb5d51a1a56df14afab32
+Catch a potential IndexError exception when the traceback is None.
+
+When inspecing a previous exception with Pylons, the mako traceback HTML
+formatter is called with an empty traceback.  When trying to index it, an
+exception is raised.  This patch partially solves that problem by catching the
+excpetiong and not doing any traceback formatting, leaving it to the Pylons
+formatter.
+
+diff -r a627c3aa4431 mako/exceptions.py
+--- a/mako/exceptions.py	Sat May 01 12:57:13 2010 -0400
++++ b/mako/exceptions.py	Wed May 19 15:24:43 2010 +0200
+@@ -213,12 +213,13 @@
+                     encoding = util.parse_encoding(fp)
+                     fp.seek(0)
+                     self.source = fp.read()
++                    self.lineno = new_trcback[-1][1]
+                     fp.close()
+                     if encoding:
+                         self.source = self.source.decode(encoding)
+-                except IOError:
++                except (IOError, IndexError):
+                     self.source = ''
+-                self.lineno = new_trcback[-1][1]
++                    self.lineno = -1
+         return new_trcback
+ 
+                 

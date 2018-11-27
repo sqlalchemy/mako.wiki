@@ -1,0 +1,384 @@
+Index: test/alltests.py
+===================================================================
+--- test/alltests.py	(revision 284)
++++ test/alltests.py	(working copy)
+@@ -14,7 +14,8 @@
+         'inheritance',
+         'call',
+ 	'cache',
+-	'exceptions_'
++	'exceptions_',
++	'babelplugin'
+         )
+     alltests = unittest.TestSuite()
+     for name in modules_to_test:
+Index: test/templates/gettext.mako
+===================================================================
+--- test/templates/gettext.mako	(revision 0)
++++ test/templates/gettext.mako	(revision 0)
+@@ -0,0 +1,73 @@
++<%page args="x, y=_('Page arg 1'), z=_('Page arg 2')"/>
++<%!
++import random
++def gettext(message): return message
++_ = gettext
++def ungettext(s, p, c):
++    if c == 1:
++        return s
++    return p
++top = gettext('Begin')
++%>
++<%
++   # TRANSLATOR: Hi there!
++   hithere = _('Hi there!')
++
++   # TRANSLATOR: you should not be seeing this in the .po
++   rows = [[v for v in range(0,10)] for row in range(0,10)]
++
++   hello = _('Hello')
++%>
++<div id="header">
++  ${_('Welcome')}
++</div>
++<table>
++    % for row in (hithere, hello, _('Yo')):
++        ${makerow(row)}
++    % endfor
++    ${makerow(count=2)}
++</table>
++
++
++<div id="main">
++
++## TRANSLATOR: Ensure so and
++## so, thanks
++  ${_('The')} fuzzy ${ungettext('bunny', 'bunnies', random.randint(1, 2))}
++</div>
++
++<div id="footer">
++  ## TRANSLATOR: Good bye
++  ${_('Goodbye')}
++</div>
++   
++<%def name="makerow(row=_('Babel'), count=1)">
++    <!-- ${ungettext('hella', 'hellas', count)} -->
++    % for i in range(count):
++      <tr>
++      % for name in row:
++          <td>${name}</td>\
++      % endfor
++      </tr>
++    % endfor
++</%def>
++
++<%def name="comment()">
++  <!-- ${caller.body()} -->
++</%def>
++
++<%call expr="comment">
++  P.S.
++  ## TRANSLATOR: HTML comment
++  ${_('Goodbye, really!')}
++</%call>
++
++<!-- ${_('P.S. byebye')} -->
++
++<div id="end">
++  <a href="#top">
++    ## TRANSLATOR: you won't see this either
++    
++    ${_('Top')}
++  </a>
++</div>
+Index: test/babelplugin.py
+===================================================================
+--- test/babelplugin.py	(revision 0)
++++ test/babelplugin.py	(revision 0)
+@@ -0,0 +1,40 @@
++import unittest
++
++try:
++    import babel
++
++    import os
++    from mako.ext.babelplugin import extract
++
++    class ExtractMakoTestCase(unittest.TestCase):
++        def test_extract(self):
++            mako_tmpl = open(os.path.join(os.path.dirname(__file__),
++                                          'templates', 'gettext.mako'))
++            messages = list(extract(mako_tmpl, {'_': None, 'gettext': None,
++                                                'ungettext': (1, 2)},
++                                    ['TRANSLATOR:'], {}))
++            expected = \
++                [(1, u'_', 'Page arg 1', []),
++                 (1, u'_', 'Page arg 2', []),
++                 (10, u'gettext', 'Begin', []),
++                 (14, u'_', 'Hi there!', [u'Hi there!']),
++                 (19, u'_', 'Hello', []),
++                 (22, u'_', 'Welcome', []),
++                 (25, u'_', 'Yo', []),
++                 (36, u'_', 'The', [u'Ensure so and', u'so, thanks']),
++                 (36, u'ungettext', ('bunny', 'bunnies', ''), []),
++                 (41, u'_', 'Goodbye', [u'Good bye']),
++                 (44, u'_', 'Babel', []),
++                 (45, u'ungettext', ('hella', 'hellas'), []),
++                 (62, u'_', 'Goodbye, really!', [u'HTML comment']),
++                 (65, u'_', 'P.S. byebye', []),
++                 (71, u'_', 'Top', [])]
++            self.assertEqual(expected, messages)
++
++except ImportError:
++    import warnings
++    warnings.warn('babel not installed: skipping babelplugin test',
++                  RuntimeWarning, 1)
++
++if __name__ == '__main__':
++    unittest.main()
+Index: doc/build/read_markdown.py
+===================================================================
+--- doc/build/read_markdown.py	(revision 284)
++++ doc/build/read_markdown.py	(working copy)
+@@ -131,7 +131,7 @@
+     parents = get_parent_map(tree)
+ 
+     for precode in tree.findall('.//pre/code'):
+-        reg = re.compile(r'\{(python|mako|html)(?: title="(.*?)"){0,1}\}(.*)', re.S)
++        reg = re.compile(r'\{(python|mako|html|ini)(?: title="(.*?)"){0,1}\}(.*)', re.S)
+         m = reg.match(precode[0].text.lstrip())
+         if m:
+             code = m.group(1)
+Index: doc/build/content/usage.txt
+===================================================================
+--- doc/build/content/usage.txt	(revision 284)
++++ doc/build/content/usage.txt	(working copy)
+@@ -196,3 +196,57 @@
+ 
+ A [Pygments](http://pygments.pocoo.org)-compatible syntax highlighting module is included under `mako.ext.pygmentplugin`.  This module is used in the generation of Mako documentation and also contains various setuptools entry points under the heading `pygments.lexers`, including `mako`, `html+mako`, `xml+mako` (see the `setup.py` file for all the entry points).
+ 
++#### Babel (Internationalization)
++
++Mako provides support for extracting gettext messages from templates via a [Babel](http://babel.edgewall.org/) extractor entry point under `mako.ext.babelplugin`.
++
++Gettext messages are extracted from all Python code sections, even the more obscure ones such as [control structures](rel:syntax_control), [def tag function declarations](rel:defs), [call tag exprs](rel:defs_defswithcontent) and even [page tag args](rel:syntax_tags_page).
++
++[Translator comments](http://babel.edgewall.org/wiki/Documentation/messages.html#comments-tags-and-translator-comments-explanation) may also be extracted from Mako templates when a comment tag is specified to [Babel](http://babel.edgewall.org/) (such as with the -c option).
++
++For example, a project '`myproj`' contains the following Mako template at myproj/myproj/templates/name.html:
++
++    <div id="name">
++      Name:
++      ## TRANSLATORS: This is a proper name. See the gettext
++      ## manual, section Names.
++      ${_('Francois Pinard')}
++    </div>
++
++To extract gettext messages from this template the project needs a Mako section in its [Babel Extraction Method Mapping file](http://babel.edgewall.org/wiki/Documentation/messages.html#extraction-method-mapping-and-configuration) (typically located at myproj/babel.cfg):
++
++    {ini}
++    # Extraction from Python source files
++
++    [python: myproj/**.py]
++
++    # Extraction from Mako templates
++
++    [mako: myproj/templates/**.html]
++    input_encoding = utf-8
++
++The Mako extractor supports an optional `input_encoding` parameter specifying the encoding of the templates (identical to `Template`/`TemplateLookup`'s `input_encoding` parameter).
++
++Invoking [Babel](http://babel.edgewall.org/)'s extractor at the command line in the project's root directory:
++
++    myproj$ babel extract -F babel.cfg -c "TRANSLATORS:" .
++
++Will output a gettext catalog to stdout including the following:
++
++    #. This is a proper name. See the gettext
++    #. manual, section Names.
++    #: myproj/templates/name.html:5
++    msgid "Francois Pinard"
++    msgstr ""
++
++This is only a basic example: [Babel](http://babel.edgewall.org/) can be invoked from setup.py and its command line options specified in the accompanying setup.cfg via [Babel Distutils/Setuptools Integration](http://babel.edgewall.org/wiki/Documentation/setup.html).
++
++Comments must immediately precede a gettext message to be extracted. In the following case the TRANSLATORS: comment would not have been extracted:
++
++    <div id="name">
++      ## TRANSLATORS: This is a proper name. See the gettext
++      ## manual, section Names.
++      Name: ${_('Francois Pinard')}
++    </div>
++
++See the [Babel User Guide](http://babel.edgewall.org/wiki/Documentation/index.html) for more information.
+Index: doc/build/templates/formatting.html
+===================================================================
+--- doc/build/templates/formatting.html	(revision 284)
++++ doc/build/templates/formatting.html	(working copy)
+@@ -54,9 +54,10 @@
+     <%!
+         import pygments
+         from pygments.formatters import HtmlFormatter
+-        from pygments.lexers import PythonLexer, HtmlLexer
++        from pygments.lexers import PythonLexer, HtmlLexer, IniLexer
+         from mako.ext.pygmentplugin import MakoHtmlLexer
+-        lexers = {'mako':MakoHtmlLexer(), 'python':PythonLexer(), 'html':HtmlLexer()}
++        lexers = {'mako':MakoHtmlLexer(), 'python':PythonLexer(), 'html':HtmlLexer(),
++                  'ini':IniLexer()}
+     %>
+     <%
+         lexer = lexers.get(syntaxtype, None)
+Index: lib/mako/ext/babelplugin.py
+===================================================================
+--- lib/mako/ext/babelplugin.py	(revision 0)
++++ lib/mako/ext/babelplugin.py	(revision 0)
+@@ -0,0 +1,123 @@
++"""gettext message extraction via Babel: http://babel.edgewall.org/"""
++from StringIO import StringIO
++
++from babel.messages.extract import extract_python
++
++from mako import lexer, parsetree
++
++def extract(fileobj, keywords, comment_tags, options):
++    """Extract messages from Mako templates.
++
++    :param fileobj: the file-like object the messages should be extracted from
++    :param keywords: a list of keywords (i.e. function names) that should be
++                     recognized as translation functions
++    :param comment_tags: a list of translator tags to search for and include
++                         in the results
++    :param options: a dictionary of additional options (optional)
++    :return: an iterator over ``(lineno, funcname, message, comments)`` tuples
++    :rtype: ``iterator``
++    """
++    encoding = options.get('input_encoding', options.get('encoding', None))
++
++    template_node = lexer.Lexer(fileobj.read(),
++                                input_encoding=encoding).parse()
++    for extracted in extract_nodes(template_node.get_children(),
++                                        keywords, comment_tags, options):
++        yield extracted
++
++def extract_nodes(nodes, keywords, comment_tags, options):
++    """Extract messages from Mako's lexer node objects
++
++    :param nodes: an iterable of Mako parsetree.Node objects to extract from
++    :param keywords: a list of keywords (i.e. function names) that should be
++                     recognized as translation functions
++    :param comment_tags: a list of translator tags to search for and include
++                         in the results
++    :param options: a dictionary of additional options (optional)
++    :return: an iterator over ``(lineno, funcname, message, comments)`` tuples
++    :rtype: ``iterator``
++    """
++    translator_comments = []
++    in_translator_comments = False
++
++    for node in nodes:
++        child_nodes = None
++        if in_translator_comments and isinstance(node, parsetree.Text) and \
++                not node.content.strip():
++            # Ignore whitespace within translator comments
++            continue
++
++        if isinstance(node, parsetree.Comment):
++            value = node.text.strip()
++            if in_translator_comments:
++                translator_comments.extend(_split_comment(node.lineno, value))
++                continue
++            for comment_tag in comment_tags:
++                if value.startswith(comment_tag):
++                    in_translator_comments = True
++                    comment = value[len(comment_tag):].strip()
++                    translator_comments.extend(_split_comment(node.lineno,
++                                                              comment))
++            continue
++
++        if isinstance(node, parsetree.DefTag):
++            code = node.function_decl.code
++            child_nodes = node.nodes
++        elif isinstance(node, parsetree.CallTag):
++            code = node.code.code
++            child_nodes = node.nodes
++        elif isinstance(node, parsetree.PageTag):
++            code = node.body_decl.code
++        elif isinstance(node, parsetree.ControlLine):
++            if node.isend:
++                translator_comments = []
++                in_translator_comments = False
++                continue
++            code = node.text
++        elif isinstance(node, parsetree.Code):
++            # <% and <%! blocks would provide their own translator comments
++            translator_comments = []
++            in_translator_comments = False
++
++            code = node.code.code
++        elif isinstance(node, parsetree.Expression):
++            code = node.code.code
++        else:
++            translator_comments = []
++            in_translator_comments = False
++            continue
++
++        # Comments don't apply unless they immediately preceed the message
++        if translator_comments and \
++                translator_comments[-1][0] < node.lineno - 1:
++            translator_comments = []
++        else:
++            translator_comments = \
++                [comment[1] for comment in translator_comments]
++
++        if isinstance(code, unicode):
++            code = code.encode('ascii', 'backslashreplace')
++        code = StringIO(code)
++        for lineno, funcname, messages, python_translator_comments \
++                in extract_python(code, keywords, comment_tags, options):
++            yield (node.lineno + (lineno - 1), funcname, messages,
++                   translator_comments + python_translator_comments)
++
++        translator_comments = []
++        in_translator_comments = False
++
++        if child_nodes:
++            for extracted in extract_nodes(child_nodes, keywords, comment_tags,
++                                           options):
++                yield extracted
++
++
++def _split_comment(lineno, comment):
++    """Return the multiline comment at lineno split into a list of comment line
++    numbers and the accompanying comment line"""
++    comments = []
++    comment_index = 0
++    for comment_line in comment.splitlines():
++        comments.append((lineno + comment_index, comment_line))
++        comment_index += 1
++    return comments
+Index: setup.py
+===================================================================
+--- setup.py	(revision 284)
++++ setup.py	(working copy)
+@@ -48,5 +48,8 @@
+       xml+mako = mako.ext.pygmentplugin:MakoXmlLexer
+       js+mako = mako.ext.pygmentplugin:MakoJavascriptLexer
+       css+mako = mako.ext.pygmentplugin:MakoCssLexer
++
++      [babel.extractors]
++      mako = mako.ext.babelplugin:extract
+       """,
+ )
+Index: CHANGES
+===================================================================
+--- CHANGES	(revision 284)
++++ CHANGES	(working copy)
+@@ -2,6 +2,9 @@
+ - variable names declared in render methods by internal 
+ codegen prefixed by "__M_" to prevent name collisions
+ with user code
++- added a Babel (http://babel.edgewall.org/) extractor entry
++point, allowing extraction of gettext messages directly from
++mako templates via Babel [ticket:45]
+ 
+ 0.1.7
+ - one small fix to the unit tests to support python 2.3

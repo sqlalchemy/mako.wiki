@@ -1,0 +1,26 @@
+Index: lib/mako/template.py
+===================================================================
+--- lib/mako/template.py	(revision 190)
++++ lib/mako/template.py	(working copy)
+@@ -57,7 +57,7 @@
+             else:
+                 path = None    
+             if path is not None:
+-                util.verify_directory(posixpath.dirname(path))
++                util.verify_directory(os.path.dirname(path))
+                 filemtime = os.stat(filename)[stat.ST_MTIME]
+                 if not os.access(path, os.F_OK) or os.stat(path)[stat.ST_MTIME] < filemtime:
+                     _compile_module_file(file(filename).read(), self.module_id, filename, path, self.uri)
+Index: lib/mako/util.py
+===================================================================
+--- lib/mako/util.py	(revision 190)
++++ lib/mako/util.py	(working copy)
+@@ -26,6 +26,8 @@
+ 
+ def verify_directory(dir):
+    """create and/or verify a filesystem directory."""
++   if not dir:
++       return
+    tries = 0
+    while not os.access(dir, os.F_OK):
+        try:

@@ -1,0 +1,53 @@
+In [31]: template = Template("""
+    <%def name = "hi(name)">
+        hi ${name}!
+    </%def>
+    <%def name = "bye(name)">
+        bye ${name}!
+    </%def>
+""")
+ERROR: An unexpected error occurred while tokenizing input
+The following traceback may be corrupted or invalid
+The error message is: ('EOF in multi-line statement', (49, 0))
+
+---------------------------------------------------------------------------
+SyntaxException                           Traceback (most recent call last)
+
+/home/aresnick/Desktop/<ipython console> in <module>()
+
+/usr/lib/python2.5/site-packages/Mako-0.2.4-py2.5.egg/mako/template.pyc in __init__(self, text, filename, uri, format_exceptions, error_handler, lookup, output_encoding, encoding_errors, module_directory, cache_type, cache_dir, cache_url, module_filename, input_encoding, disable_unicode, default_filters, buffer_filters, imports, preprocessor, cache_enabled)
+     60         # if plain text, compile code in memory only
+     61         if text is not None:
+---> 62             (code, module) = _compile_text(self, text, filename)
+     63             self._code = code
+     64             self._source = text
+
+/usr/lib/python2.5/site-packages/Mako-0.2.4-py2.5.egg/mako/template.pyc in _compile_text(template, text, filename)
+    248     identifier = template.module_id
+    249     lexer = Lexer(text, filename, disable_unicode=template.disable_unicode, input_encoding=template.input_encoding, preprocessor=template.preprocessor)
+--> 250     node = lexer.parse()
+    251     source = codegen.compile(node, template.uri, filename, default_filters=template.default_filters, buffer_filters=template.buffer_filters, imports=template.imports, source_encoding=lexer.encoding, generate_unicode=not template.disable_unicode)
+    252     #print source
+
+/usr/lib/python2.5/site-packages/Mako-0.2.4-py2.5.egg/mako/lexer.pyc in parse(self)
+    158             if self.match_tag_end():
+    159                 continue
+--> 160             if self.match_python_block():
+    161                 continue
+    162             if self.match_text():
+
+/usr/lib/python2.5/site-packages/Mako-0.2.4-py2.5.egg/mako/lexer.pyc in match_python_block(self)
+    272         if match:
+    273             (line, pos) = (self.matched_lineno, self.matched_charpos)
+--> 274             (text, end) = self.parse_until_text(r'%>')
+    275             text = adjust_whitespace(text) + "\n"   # the trailing newline helps compiler.parse() not complain about indentation
+    276             self.append_node(parsetree.Code, self.escape_code(text), match.group(1)=='!', lineno=line, pos=pos)
+
+/usr/lib/python2.5/site-packages/Mako-0.2.4-py2.5.egg/mako/lexer.pyc in parse_until_text(self, *text)
+     85                     match = self.match(r".*?(?=\"|\'|#|%s)" % r'|'.join(text), re.S)
+     86                     if not match:
+---> 87                         raise exceptions.SyntaxException("Expected: %s" % ','.join(text), **self.exception_kwargs)
+     88 
+     89     def append_node(self, nodecls, *args, **kwargs):
+
+SyntaxException: Expected: %> at line: 5 char: 19

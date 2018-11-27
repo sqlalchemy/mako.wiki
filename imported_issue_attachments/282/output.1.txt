@@ -1,0 +1,32 @@
+test case #1
+
+
+
+test case #2
+assertion error thrown
+test case #3
+
+
+
+test case #4
+Traceback (most recent call last):
+  File "memory:0x7f244547eeb8", line 20, in render_body
+  File "/home/ian/workspace/mako_name_error/ve/lib/python3.6/site-packages/mako/runtime.py", line 101, in __getitem__
+    return compat_builtins.__dict__[key]
+KeyError: 'crumbs'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "mako_name_error.py", line 29, in <module>
+    print(mytemplate.render(includes={'bct': False}))
+  File "/home/ian/workspace/mako_name_error/ve/lib/python3.6/site-packages/mako/template.py", line 462, in render
+    return runtime._render(self, self.callable_, args, data)
+  File "/home/ian/workspace/mako_name_error/ve/lib/python3.6/site-packages/mako/runtime.py", line 838, in _render
+    **_kwargs_for_callable(callable_, data))
+  File "/home/ian/workspace/mako_name_error/ve/lib/python3.6/site-packages/mako/runtime.py", line 873, in _render_context
+    _exec_template(inherit, lclcontext, args=args, kwargs=kwargs)
+  File "/home/ian/workspace/mako_name_error/ve/lib/python3.6/site-packages/mako/runtime.py", line 899, in _exec_template
+    callable_(context, *args, **kwargs)
+  File "memory:0x7f244547eeb8", line 22, in render_body
+NameError: 'crumbs' is not defined

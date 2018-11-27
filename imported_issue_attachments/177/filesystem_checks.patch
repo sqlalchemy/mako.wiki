@@ -1,0 +1,29 @@
+--- mako/template.py	2011-09-27 17:26:06.000000000 -0700
++++ mako_patched/template.py	2011-12-16 02:45:30.000000000 -0800
+@@ -201,6 +201,8 @@
+         self.imports = imports
+         self.preprocessor = preprocessor
+  
++        self.lookup = lookup
++
+         # if plain text, compile code in memory only
+         if text is not None:
+             (code, module) = _compile_text(self, text, filename)
+@@ -231,7 +233,6 @@
+         self.callable_ = self.module.render_body
+         self.format_exceptions = format_exceptions
+         self.error_handler = error_handler
+-        self.lookup = lookup
+         self.cache_type = cache_type
+         self.cache_dir = cache_dir
+         self.cache_url = cache_url
+@@ -242,7 +243,8 @@
+             util.verify_directory(os.path.dirname(path))
+             filemtime = os.stat(filename)[stat.ST_MTIME]
+             if not os.path.exists(path) or \
+-                        os.stat(path)[stat.ST_MTIME] < filemtime:
++                    (self.lookup and self.lookup.filesystem_checks and
++                            os.stat(path)[stat.ST_MTIME] < filemtime):
+                 _compile_module_file(
+                             self, 
+                             open(filename, 'rb').read(), 

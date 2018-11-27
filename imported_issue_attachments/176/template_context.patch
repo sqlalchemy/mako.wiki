@@ -1,0 +1,63 @@
+diff -r 4886b0cfd54e mako/runtime.py
+--- a/mako/runtime.py	Sat Dec 03 12:41:03 2011 -0500
++++ b/mako/runtime.py	Mon Dec 05 15:13:42 2011 +0000
+@@ -642,8 +642,8 @@
+     context._outputting_as_unicode = as_unicode
+     context._with_template = template
+  
+-    _render_context(template, callable_, context, *args, 
+-                            **_kwargs_for_callable(callable_, data))
++    _render_context(template, callable_, context, args=args, 
++                            kwargs=_kwargs_for_callable(callable_, data))
+     return context._pop_buffer().getvalue()
+ 
+ def _kwargs_for_callable(callable_, data):
+@@ -668,8 +668,13 @@
+             kwargs[arg] = data[arg]
+     return kwargs
+  
+-def _render_context(tmpl, callable_, context, *args, **kwargs):
++def _render_context(tmpl, callable_, context, args=None, kwargs=None):
+     import mako.template as template
++    if args is None:
++        args = ()
++    if kwargs is None:
++        kwargs = {}
++    
+     # create polymorphic 'self' namespace for this 
+     # template with possibly updated context
+     if not isinstance(tmpl, template.DefTemplate):
+diff -r 4886b0cfd54e mako/template.py
+--- a/mako/template.py	Sat Dec 03 12:41:03 2011 -0500
++++ b/mako/template.py	Mon Dec 05 15:13:42 2011 +0000
+@@ -349,19 +349,27 @@
+                                 data, 
+                                 as_unicode=True)
+  
+-    def render_context(self, context, *args, **kwargs):
++    def render_context(self, context, args=None, kwargs=None, *rargs, **rkwargs):
+         """Render this Template with the given context. 
+  
+         the data is written to the context's buffer.
+  
+         """
++        if args is not None:
++            args = rargs + args
++        else:
++            args = rargs
++        if kwargs is not None:
++            kwargs.update(rkwargs)
++        else:
++            kwargs = rkwargs
+         if getattr(context, '_with_template', None) is None:
+             context._with_template = self
+         runtime._render_context(self, 
+                                 self.callable_, 
+                                 context, 
+-                                *args, 
+-                                **kwargs)
++                                args=args, 
++                                kwargs=kwargs)
+  
+     def has_def(self, name):
+         return hasattr(self.module, "render_%s" % name)

@@ -1,0 +1,93 @@
+Index: lib/mako/util.py
+===================================================================
+--- lib/mako/util.py	(revision 181)
++++ lib/mako/util.py	(working copy)
+@@ -10,10 +10,10 @@
+     import sets
+     Set = sets.Set
+ 
+-try:
+-    from cStringIO import StringIO
+-except:
+-   from StringIO import StringIO
++#try:
++#    from cStringIO import StringIO
++#except:
++from StringIO import StringIO
+ 
+ import weakref, os, time
+ 
+Index: lib/mako/lexer.py
+===================================================================
+--- lib/mako/lexer.py	(revision 189)
++++ lib/mako/lexer.py	(working copy)
+@@ -89,7 +89,7 @@
+ 
+     def escape_code(self, text):
+         if self.encoding:
+-            return text.encode('ascii', 'backslashreplace')
++            return str(text.encode(self.encoding))
+         else:
+             return text
+             
+@@ -125,6 +125,7 @@
+             
+         if len(self.tag):
+             raise exceptions.SyntaxException("Unclosed tag: <%%%s>" % self.tag[-1].keyword, self.matched_lineno, self.matched_charpos, self.filename)
++        self.template.encoding = self.encoding
+         return self.template
+ 
+     def match_encoding(self):
+Index: lib/mako/runtime.py
+===================================================================
+--- lib/mako/runtime.py	(revision 181)
++++ lib/mako/runtime.py	(working copy)
+@@ -248,12 +248,13 @@
+ 
+ def _render(template, callable_, args, data, as_unicode=False):
+     """create a Context and return the string output of the given template and template callable."""
+-    if as_unicode:
+-        buf = util.FastEncodingBuffer()
+-    elif template.output_encoding:
+-        buf = util.FastEncodingBuffer(template.output_encoding)
+-    else:
+-        buf = util.StringIO()
++    buf = util.StringIO()
++#    if as_unicode:
++#        buf = util.FastEncodingBuffer()
++#    elif template.output_encoding:
++#        buf = util.FastEncodingBuffer(template.output_encoding)
++#   else:
++#        buf = util.StringIO()
+     context = Context(buf, **data)
+     context._with_template = template
+     _render_context(template, callable_, context, *args, **_kwargs_for_callable(callable_, data))
+Index: lib/mako/codegen.py
+===================================================================
+--- lib/mako/codegen.py	(revision 181)
++++ lib/mako/codegen.py	(working copy)
+@@ -10,13 +10,14 @@
+ import re
+ from mako.pygen import PythonPrinter
+ from mako import util, ast, parsetree, filters
++import StringIO
+ 
+ MAGIC_NUMBER = 1
+ 
+ 
+ def compile(node, uri, filename=None):
+     """generate module source code given a parsetree node, uri, and optional source filename"""
+-    buf = util.FastEncodingBuffer()
++    buf = StringIO.StringIO() #util.FastEncodingBuffer()
+     printer = PythonPrinter(buf)
+     _GenerateRenderMethod(printer, _CompileContext(uri, filename), node)
+     return buf.getvalue()
+@@ -106,6 +107,8 @@
+         module_identifiers.declared = module_ident
+         
+         # module-level names, python code
++        if self.node.encoding:
++            self.printer.writeline("# coding: %s" % self.node.encoding)
+         self.printer.writeline("from mako import runtime, filters, cache")
+         self.printer.writeline("UNDEFINED = runtime.UNDEFINED")
+         self.printer.writeline("_magic_number = %s" % repr(MAGIC_NUMBER))

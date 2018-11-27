@@ -1,0 +1,20 @@
+Index: lib/mako/exceptions.py
+===================================================================
+--- lib/mako/exceptions.py	(revision 228)
++++ lib/mako/exceptions.py	(working copy)
+@@ -155,7 +155,7 @@
+ Traceback (most recent call last):
+ % for (filename, lineno, function, line) in tback.traceback:
+   File "${filename}", line ${lineno}, in ${function or '?'}
+-    ${line.strip()}
++    ${line | unicode.strip}
+ % endfor
+ ${str(tback.error.__class__.__name__)}: ${str(tback.error)}
+ """)
+@@ -220,4 +220,4 @@
+ 
+ </body>
+ </html>
+-""")
+\ No newline at end of file
++""")

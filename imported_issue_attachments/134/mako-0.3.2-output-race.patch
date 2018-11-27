@@ -1,0 +1,12 @@
+diff -urN Mako-0.3.2.orig/mako/template.py Mako-0.3.2/mako/template.py
+--- Mako-0.3.2.orig/mako/template.py	2010-03-11 16:02:29.000000000 -0600
++++ Mako-0.3.2/mako/template.py	2010-04-28 09:00:23.000000000 -0600
+@@ -391,7 +391,7 @@
+                                 imports=template.imports,
+                                 source_encoding=lexer.encoding,
+                                 generate_magic_comment=True)
+-    (dest, name) = tempfile.mkstemp()
++    (dest, name) = tempfile.mkstemp(dir=os.path.dirname(outputpath))
+     
+     if isinstance(source, unicode):
+         source = source.encode(lexer.encoding or 'ascii')
