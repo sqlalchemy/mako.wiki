@@ -4,7 +4,7 @@
 
 Mako's Git Repo is available at the following locations!
 
-* [Github](https://github.com/sqlalchemy/mako) - now part of the SQLAlchemy organization
+* [Github](https://github.com/sqlalchemy/mako) - Mako is now now part of the SQLAlchemy organization
 
 Other mirrors, may change without notice:
 
